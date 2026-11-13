@@ -39,8 +39,9 @@ select is(
    join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prokind = 'f' and p.proname not in ('rls_auto_enable')),
   -- Deliberate allowlist: a new public RPC must be added here on purpose.
-  array['activity', 'activity_by_day', 'copy_food_day', 'create_invite', 'feed', 'finish_workout', 'member_profile',
-        'previous_sets', 'recent_foods', 'redeem_invite', 'save_routine', 'search_members', 'start_workout'],
+  array['activity', 'activity_by_day', 'copy_food_day', 'create_invite', 'feed', 'finish_workout', 'follow_list',
+        'member_profile', 'previous_sets', 'recent_foods', 'redeem_invite', 'save_routine', 'search_members',
+        'start_workout'],
   'only the intended functions are callable via /rest/v1/rpc');
 
 -- ---------------------------------------------------------------------------

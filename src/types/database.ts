@@ -309,6 +309,11 @@ isOneToOne: false
 "finish_workout":
 { Args: { "p_workout_id": string }; Returns: undefined
                            },
+"follow_list":
+{ Args: { "p_kind": string,"p_query"?: string,"p_username": string }; Returns: {
+              "display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
+            }[]
+                           },
 "member_profile":
 { Args: { "p_username": string }; Returns: {
               "can_view": boolean,"display_name": string,"follow_status": string,"followers": number,"following": number,"follows_me": boolean,"id": string,"username": string,"workouts": number

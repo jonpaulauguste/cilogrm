@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SettingsIcon } from "@/components/icons/nav-icons";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
+import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { Heatmap } from "@/features/consistency/heatmap";
 import { currentStreak } from "@/features/consistency/streak";
@@ -30,8 +31,8 @@ export default async function ProfilePage() {
   const counts = [
     { value: workouts, label: "workouts" },
     { value: currentStreak(Object.keys(activity), today), label: "streak" },
-    { value: me?.followers ?? 0, label: "followers" },
-    { value: me?.following ?? 0, label: "following" },
+    { value: me?.followers ?? 0, label: "followers", href: `/u/${profile.username}/followers` },
+    { value: me?.following ?? 0, label: "following", href: `/u/${profile.username}/following` },
   ];
 
   return (
@@ -56,14 +57,7 @@ export default async function ProfilePage() {
         <span className="grid size-20 shrink-0 place-items-center rounded-full bg-secondary">
           <UserRound className="size-10 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         </span>
-        <dl className="grid flex-1 grid-cols-4 text-center">
-          {counts.map(({ value, label }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-lg font-bold tracking-tight">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ProfileCounts counts={counts} />
       </section>
 
       {profile.display_name && (
@@ -77,7 +71,7 @@ export default async function ProfilePage() {
       {posts.length === 0 ? (
         <EmptyState icon={Dumbbell} title="No workouts yet" hint="Tap + to log your first." />
       ) : (
-        <section aria-label="Your workouts">
+        <section aria-label="Your workouts" className="pt-4">
           {posts.map((post) => (
             <WorkoutPost key={post.workout_id} post={post} unit={profile.unit_pref} />
           ))}

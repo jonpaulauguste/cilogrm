@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { Avatar } from "@/components/social/avatar";
+import { ProfileCounts } from "@/components/social/profile-counts";
 import { FollowButton } from "@/components/social/follow-button";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
@@ -29,8 +30,8 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
 
   const counts = [
     { value: member.workouts, label: "workouts" },
-    { value: member.followers, label: "followers" },
-    { value: member.following, label: "following" },
+    { value: member.followers, label: "followers", href: `/u/${member.username}/followers` },
+    { value: member.following, label: "following", href: `/u/${member.username}/following` },
   ];
 
   return (
@@ -48,14 +49,7 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
 
       <section className="flex items-center gap-6 px-4 pt-2 pb-4">
         <Avatar name={member.username} className="size-20 text-2xl" />
-        <dl className="grid flex-1 grid-cols-3 text-center">
-          {counts.map(({ value, label }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-lg font-bold tracking-tight">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ProfileCounts counts={counts} />
       </section>
 
       <div className="flex items-center justify-between gap-3 px-4 pb-4">
@@ -71,7 +65,7 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
         />
       </div>
 
-      <div className="border-t">
+      <div className="border-t pt-4">
         {!member.can_view ? (
           <EmptyState
             icon={Lock}
