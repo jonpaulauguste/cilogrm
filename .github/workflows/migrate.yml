@@ -1,0 +1,64 @@
+name: Migrate production database
+
+# Applies new files in supabase/migrations to the production Supabase project
+# whenever they land on main. Vercel deploys the app in parallel; a push takes
+# ~30–60 s and a Vercel build ~1–2 min, so the schema is normally ready first.
+# Migrations must stay backward compatible ("expand, then contract") so either
+# order is safe. See docs/adr/0005-automatic-migrations.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  # Manual re-run from the Actions tab (e.g. after fixing a failed push).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two pushes against production at once, and never cancel one
+# midway: a half-applied migration is worse than a queued one.
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: supabase db push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Repository secrets (environment-scoped secrets need GitHub Pro on a
+    # private repo). Upgrade path: move these to a "production" environment
+    # and add `environment: production` here. See docs/adr/0005.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The Supabase CLI version is pinned by package.json, same as local dev and CI.
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check configuration
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set (Settings → Secrets and variables → Actions)"
+              exit 1
+            fi
+          done
+
+      - run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      # Shows exactly which migrations will run, in the job log.
+      - run: pnpm exec supabase db push --dry-run
+
+      - run: pnpm exec supabase db push
