@@ -1,6 +1,8 @@
 import { Dumbbell, UserRound } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { SettingsIcon } from "@/components/icons/nav-icons";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { Heatmap } from "@/features/consistency/heatmap";
@@ -19,8 +21,19 @@ export default function ProfilePage() {
 
   return (
     <>
-      {/* Settings gear returns with Phase 1 profiles; no dead controls until then. */}
-      <TopBar>
+      {/* Mobile entry to Settings (Instagram puts it top-right of the profile);
+          desktop has it in the sidebar instead. */}
+      <TopBar
+        end={
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="grid size-10 place-items-center rounded-full lg:hidden"
+          >
+            <SettingsIcon className="size-6" />
+          </Link>
+        }
+      >
         <PageTitle>you</PageTitle>
       </TopBar>
 

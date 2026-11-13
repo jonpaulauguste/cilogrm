@@ -32,7 +32,7 @@ export function LogDrawer({ trigger }: { trigger: ReactNode }) {
       }}
     >
       <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-      <DrawerContent className="pb-[max(env(safe-area-inset-bottom),1rem)]">
+      <DrawerContent className="pb-[max(env(safe-area-inset-bottom),1rem)] sm:mx-auto sm:max-w-lg">
         <DrawerTitle className="sr-only">Log</DrawerTitle>
         <DrawerDescription className="sr-only">Choose what to log</DrawerDescription>
         <div className="mx-auto grid w-full max-w-lg grid-cols-2 gap-3 p-4">

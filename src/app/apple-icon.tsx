@@ -1,4 +1,4 @@
-import { renderAppIcon } from "@/lib/brand";
+import { renderAppIcon } from "@/lib/app-icon";
 
 // iOS uses this for the home-screen icon. It applies its own rounded mask,
 // so we render a full-bleed square.

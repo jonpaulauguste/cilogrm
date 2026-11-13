@@ -1,18 +1,8 @@
+import "server-only";
+
 import { ImageResponse } from "next/og";
 
-/** Single source of truth for app identity, shared by metadata, manifest and icons. */
-export const brand = {
-  /** A play on "kilogram". Always lowercase, like a unit. */
-  name: "cilogrm",
-  shortName: "cilogrm",
-  description: "Lift, eat, log. With friends.",
-  /** Match the `--background` tokens so browser chrome blends in. */
-  lightBackground: "#ffffff",
-  darkBackground: "#000000",
-  /** The icon is a white glyph on black in both themes. */
-  backgroundColor: "#000000",
-  accentColor: "#ffffff",
-} as const;
+import { brand } from "./brand";
 
 interface AppIconOptions {
   size: number;

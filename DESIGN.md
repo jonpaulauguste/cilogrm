@@ -80,7 +80,7 @@ components:
 
 cilogrm executes the category standard on purpose: in the direction round the user chose the familiar feed-app idiom over distinctive worlds. Craft lives in precision, not novelty: pure black and white, a floating frosted tab bar that gets out of the way while you scroll, numbers set bold and tabular, and almost no words.
 
-The theme follows the operating system. Daylight gym floors get white; late-night scrolling gets true black. Both are the same system inverted, because every shade is defined as a value of the foreground rather than as a colour.
+The theme follows the operating system by default (Settings → Appearance can force Light or Dark). Daylight gym floors get white; late-night scrolling gets true black. Both are the same system inverted: every token is written once as `light-dark(<light>, <dark>)`, and `color-scheme` (from the OS or the `.light`/`.dark` class the server renders from a cookie) picks the side.
 
 **Key Characteristics:**
 
@@ -131,7 +131,8 @@ Geist (self-hosted via `next/font`) is the only family. Geist Mono is loaded but
 - **Mobile-first column:** max-width 32rem (`max-w-lg`), centred, with a 16px gutter.
 - **Content clearance:** content pads its bottom by the safe area plus 5.5rem, so the floating tab bar never covers the last item.
 - **Top bar:** sticky, solid background, 56px tall plus the top safe-area inset.
-- **Desktop (≥1024px):** the tab bar becomes a vertical left rail (64px wide, vertically centred), as Instagram and YouTube do. The column stays centred.
+- **Desktop (≥1024px):** the tab bar is replaced by a 240px labelled sidebar (wordmark, search field, Home · Activity · Profile · Settings, a full-width ink **Log** pill, and you pinned to the bottom), as Instagram and Hevy do on the web. The column centres in the remaining space.
+- **Wide (≥1280px):** a page may add a right-hand panel by rendering an element with `data-aside`; the column widens to 56rem only on those pages (Home shows your profile card).
 - **Wide content:** horizontal content (heatmap, friend rings) scrolls sideways and starts anchored at the newest item.
 
 ## Elevation & Depth
@@ -170,6 +171,12 @@ Nothing else casts a shadow.
   - **Compaction:** scrolling down more than 8px shrinks the bar to 48px and the icons to 22px. Scrolling up, or reaching the top 24px of the page, restores it.
   - Timing is 300ms with `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`); there is no transition under reduced motion.
 
+- **Sidebar (lg+):** 44px rows, icon + 15px label, active row is semibold with a filled icon; hover fills with the secondary surface.
+
+### Segmented Control
+
+Settings choices (Appearance): a secondary-surface track with a 4px inset; the selected option is a paper (background) tile with a soft 1px shadow, semibold label and heavier icon stroke. Implemented as a form of submit buttons with `aria-pressed`, so it works before JavaScript loads.
+
 ### Empty State (signature)
 
 An outlined icon in a 2px ink ring (80px), a 20px bold title, an optional one-line muted hint, and at most one primary pill action.
@@ -186,7 +193,7 @@ An outlined icon in a 2px ink ring (80px), a 20px bold title, an optional one-li
 - Do use tabular numerals for every figure.
 - Do keep one title and at most one hint per screen.
 - Do keep inputs at 16px or larger.
-- Do test both themes; every token has a dark value.
+- Do test all three appearance modes (System, Light, Dark); every token is a `light-dark()` pair.
 
 ### Don't:
 

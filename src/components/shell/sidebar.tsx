@@ -1,0 +1,86 @@
+"use client";
+
+import { cn } from "cn";
+import { Search, UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { PlusIcon } from "@/components/icons/nav-icons";
+import { brand } from "@/lib/brand";
+
+import { LogDrawer } from "./log-drawer";
+import { NAV, isActive, type NavItem } from "./nav-items";
+
+const items: NavItem[] = [NAV.home, NAV.activity, NAV.profile, NAV.settings];
+
+/**
+ * Desktop navigation (lg+): labelled left sidebar, the convention web apps
+ * like Instagram and Hevy use once there is room for words.
+ */
+export function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside
+      aria-label="Primary"
+      className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r px-3 py-6 lg:flex"
+    >
+      <Link href="/" className="px-3 text-[26px] font-extrabold tracking-[-0.04em]">
+        {brand.name}
+      </Link>
+
+      <Link
+        href="/search"
+        className={cn(
+          "mt-6 flex h-10 items-center gap-2 rounded-xl bg-secondary px-3 text-sm text-muted-foreground transition-colors hover:text-foreground",
+          isActive(pathname, NAV.search.href) && "text-foreground ring-2 ring-ring",
+        )}
+      >
+        <Search className="size-4" aria-hidden />
+        Search
+      </Link>
+
+      <nav className="mt-4 flex flex-col gap-1">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors hover:bg-secondary",
+                active && "font-semibold",
+              )}
+            >
+              <Icon active={active} className="size-6" />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <LogDrawer
+        trigger={
+          <button
+            type="button"
+            className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98]"
+          >
+            <PlusIcon className="size-5" />
+            Log
+          </button>
+        }
+      />
+
+      <Link
+        href={NAV.profile.href}
+        className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-secondary"
+      >
+        <span className="grid size-9 place-items-center rounded-full bg-secondary">
+          <UserRound className="size-5 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+        </span>
+        <span className="text-sm font-semibold">you</span>
+      </Link>
+    </aside>
+  );
+}

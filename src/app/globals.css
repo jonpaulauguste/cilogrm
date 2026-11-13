@@ -3,11 +3,20 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Theme follows the OS setting (like Instagram): bright gym lighting by day,
- * dark scrolling at night. A media query needs no JS, so there is no flash
- * of the wrong theme and nothing for the CSP to allow.
+ * Theme: "system" (follow the OS), or forced "light"/"dark" via a class the
+ * server puts on <html> from the user's cookie. No client script means no
+ * flash of the wrong theme and nothing extra for the CSP to allow.
  */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -48,54 +57,41 @@
  * Strict black & white: every token is a neutral (chroma 0). State is carried
  * by value, weight and form, never hue. The single exception is
  * --destructive, reserved for errors and irreversible actions.
+ *
+ * Each token is written once as light-dark(<light>, <dark>); `color-scheme`
+ * (set below from the OS or the forced class) picks the side.
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0 0 0);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0 0);
-  --input: oklch(0.92 0 0);
-  --ring: oklch(0 0 0 / 40%);
-  --glass: oklch(1 0 0 / 72%);
-  --glass-border: oklch(0 0 0 / 8%);
+  color-scheme: light dark;
+  --background: light-dark(oklch(1 0 0), oklch(0 0 0));
+  --foreground: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --card: light-dark(oklch(1 0 0), oklch(0.13 0 0));
+  --card-foreground: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --popover: light-dark(oklch(1 0 0), oklch(0.16 0 0));
+  --popover-foreground: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --primary: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --primary-foreground: light-dark(oklch(1 0 0), oklch(0 0 0));
+  --secondary: light-dark(oklch(0.96 0 0), oklch(0.2 0 0));
+  --secondary-foreground: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --muted: light-dark(oklch(0.96 0 0), oklch(0.2 0 0));
+  --muted-foreground: light-dark(oklch(0.48 0 0), oklch(0.68 0 0));
+  --accent: light-dark(oklch(0.96 0 0), oklch(0.2 0 0));
+  --accent-foreground: light-dark(oklch(0 0 0), oklch(0.98 0 0));
+  --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+  --border: light-dark(oklch(0.92 0 0), oklch(1 0 0 / 12%));
+  --input: light-dark(oklch(0.92 0 0), oklch(1 0 0 / 16%));
+  --ring: light-dark(oklch(0 0 0 / 40%), oklch(1 0 0 / 45%));
+  --glass: light-dark(oklch(1 0 0 / 72%), oklch(0.18 0 0 / 62%));
+  --glass-border: light-dark(oklch(0 0 0 / 8%), oklch(1 0 0 / 12%));
   --radius: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0 0 0);
-    --foreground: oklch(0.98 0 0);
-    --card: oklch(0.13 0 0);
-    --card-foreground: oklch(0.98 0 0);
-    --popover: oklch(0.16 0 0);
-    --popover-foreground: oklch(0.98 0 0);
-    --primary: oklch(0.98 0 0);
-    --primary-foreground: oklch(0 0 0);
-    --secondary: oklch(0.2 0 0);
-    --secondary-foreground: oklch(0.98 0 0);
-    --muted: oklch(0.2 0 0);
-    --muted-foreground: oklch(0.68 0 0);
-    --accent: oklch(0.2 0 0);
-    --accent-foreground: oklch(0.98 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 16%);
-    --ring: oklch(1 0 0 / 45%);
-    --glass: oklch(0.18 0 0 / 62%);
-    --glass-border: oklch(1 0 0 / 12%);
-  }
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
 }
 
 @layer base {
@@ -104,7 +100,6 @@
   }
   html {
     @apply font-sans;
-    color-scheme: light dark;
     -webkit-tap-highlight-color: transparent;
   }
   body {
