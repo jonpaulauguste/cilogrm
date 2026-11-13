@@ -128,6 +128,7 @@ export function RoutineEditor({
   };
 
   const createCustom = () => {
+    setError(null);
     startCreating(async () => {
       const result = await createCustomExercise(query);
       if (!result.ok) {
@@ -214,6 +215,9 @@ export function RoutineEditor({
       </ol>
 
       <Drawer
+        // Vaul's keyboard repositioning fights the fixed 85vh sheet on iOS: the sheet jumps
+        // when the keyboard opens, so taps/keystrokes land on the page behind it.
+        repositionInputs={false}
         open={pickerOpen}
         onOpenChange={(next) => {
           // The drawer hides the page from assistive tech; release focus first.
@@ -233,25 +237,44 @@ export function RoutineEditor({
         <DrawerContent className="h-[85vh] sm:mx-auto sm:max-w-lg">
           <DrawerTitle className="sr-only">Add exercise</DrawerTitle>
           <DrawerDescription className="sr-only">Search the exercise library</DrawerDescription>
-          <div className="relative px-4 pt-4">
+          <form
+            className="relative px-4 pt-4"
+            onSubmit={(e) => {
+              // Lets the mobile keyboard's "Go"/Enter key pick or create without a second tap.
+              e.preventDefault();
+              if (creating || !query.trim()) return;
+              if (!exactMatch) createCustom();
+              else if (results[0]) add(results[0]);
+            }}
+          >
             <Search
               className="pointer-events-none absolute top-1/2 left-7 mt-2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <input
               type="search"
+              enterKeyHint="go"
+              autoComplete="off"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search exercises"
               aria-label="Search exercises"
               className="h-11 w-full rounded-xl bg-secondary pr-3 pl-9 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-          </div>
+          </form>
+          {error && pickerOpen && (
+            <p role="alert" className="px-5 pt-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <ul className="mt-2 flex-1 overflow-y-auto px-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
             {query.trim() && !exactMatch && (
               <li>
                 <button
                   type="button"
+                  // Keep focus in the input so the keyboard doesn't collapse mid-tap and
+                  // shift the button out from under the finger.
+                  onPointerDown={(e) => e.preventDefault()}
                   onClick={createCustom}
                   disabled={creating}
                   className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-secondary"
