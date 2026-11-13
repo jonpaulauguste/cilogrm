@@ -1,4 +1,4 @@
-import { ChevronRight, Dumbbell, Pencil, Play, Plus } from "lucide-react";
+import { ChevronRight, Dumbbell, Play, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,6 +7,7 @@ import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { startWorkout } from "@/features/workouts/actions";
 import { getActiveWorkout, getRoutines } from "@/features/workouts/queries";
+import { RoutineActions } from "@/features/workouts/routine-actions";
 import { requireMember } from "@/lib/auth/dal";
 
 import { BackLink } from "../back-link";
@@ -78,13 +79,7 @@ export default async function LogWorkoutPage() {
                     {routine.exercises.map((e) => e.name).join(", ")}
                   </p>
                 </div>
-                <Link
-                  href={`/routines/${routine.id}`}
-                  aria-label={`Edit ${routine.name}`}
-                  className="-mt-1 -mr-1 grid size-9 shrink-0 place-items-center rounded-full hover:bg-secondary"
-                >
-                  <Pencil className="size-4" aria-hidden />
-                </Link>
+                <RoutineActions id={routine.id} name={routine.name} />
               </div>
               {!active && (
                 <form action={startWorkout.bind(null, routine.id)} className="mt-3">

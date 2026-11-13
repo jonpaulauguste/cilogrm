@@ -2,8 +2,10 @@ import { ChevronRight, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { WorkoutPost } from "@/components/social/workout-post";
 import { TopBar } from "@/components/shell/top-bar";
 import { currentStreak } from "@/features/consistency/streak";
+import { getFeed, getMemberProfile } from "@/features/social/queries";
 import { getActiveWorkout, getActivity, getWorkoutCount } from "@/features/workouts/queries";
 import { requireMember } from "@/lib/auth/dal";
 import { addDays, todayIn } from "@/lib/dates";
@@ -12,10 +14,12 @@ import { brand } from "@/lib/brand";
 export default async function HomePage() {
   const profile = await requireMember();
   const todayIso = todayIn(profile.timezone);
-  const [activity, workouts, active] = await Promise.all([
+  const [activity, workouts, active, posts, me] = await Promise.all([
     getActivity(addDays(todayIso, -400), todayIso),
     getWorkoutCount(),
     getActiveWorkout(),
+    getFeed(),
+    getMemberProfile(profile.username),
   ]);
 
   const today = [
@@ -25,8 +29,8 @@ export default async function HomePage() {
   ];
   const profileCounts = [
     { value: workouts, label: "workouts" },
-    { value: 0, label: "followers" }, // Phase 6: social
-    { value: 0, label: "following" },
+    { value: me?.followers ?? 0, label: "followers" },
+    { value: me?.following ?? 0, label: "following" },
   ];
 
   return (
@@ -78,19 +82,27 @@ export default async function HomePage() {
           ))}
         </section>
 
-        <EmptyState
-          icon={Users}
-          title="Your feed is quiet"
-          hint="Friends' sessions and PRs show up here."
-          action={
-            <Link
-              href="/search"
-              className="mt-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
-            >
-              Find friends
-            </Link>
-          }
-        />
+        {posts.length > 0 ? (
+          <section aria-label="Feed" className="mt-2">
+            {posts.map((post) => (
+              <WorkoutPost key={post.workout_id} post={post} unit={profile.unit_pref} />
+            ))}
+          </section>
+        ) : (
+          <EmptyState
+            icon={Users}
+            title="Your feed is quiet"
+            hint="Your workouts and your friends' show up here."
+            action={
+              <Link
+                href="/search"
+                className="mt-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
+              >
+                Find friends
+              </Link>
+            }
+          />
+        )}
       </div>
 
       {/* Wide screens: your profile at a glance, like Instagram/Hevy's right rail. */}
