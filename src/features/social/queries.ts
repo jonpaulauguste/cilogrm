@@ -101,3 +101,24 @@ export async function getActivityEvents(): Promise<ActivityEvent[]> {
   if (error) throw new Error(`Failed to load activity: ${error.message}`);
   return data as ActivityEvent[];
 }
+
+export type FollowListKind = "followers" | "following";
+
+/**
+ * A member's followers or following. Empty unless it's you or someone whose
+ * follow request you've had accepted (same rule as their posts).
+ */
+export async function getFollowList(
+  username: string,
+  kind: FollowListKind,
+  query = "",
+): Promise<MemberResult[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("follow_list", {
+    p_username: username,
+    p_kind: kind,
+    p_query: query.trim().slice(0, 30),
+  });
+  if (error) throw new Error(`Failed to load ${kind}: ${error.message}`);
+  return data.map((m) => ({ ...m, follow_status: m.follow_status as FollowStatus }));
+}

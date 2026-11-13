@@ -1,11 +1,9 @@
 import { Search } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
 import { TopBar } from "@/components/shell/top-bar";
-import { Avatar } from "@/components/social/avatar";
-import { FollowButton } from "@/components/social/follow-button";
+import { MemberRow } from "@/components/social/member-row";
 import { searchMembers } from "@/features/social/queries";
 import { requireMember } from "@/lib/auth/dal";
 
@@ -51,24 +49,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       ) : (
         <ul className="px-4">
           {results.map((member) => (
-            <li key={member.id} className="flex items-center justify-between gap-3 py-2.5">
-              <Link href={`/u/${member.username}`} className="flex min-w-0 items-center gap-3">
-                <Avatar name={member.username} className="size-11" />
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{member.username}</span>
-                  {member.display_name && (
-                    <span className="block truncate text-sm text-muted-foreground">
-                      {member.display_name}
-                    </span>
-                  )}
-                </span>
-              </Link>
-              <FollowButton
-                userId={member.id}
-                status={member.follow_status}
-                followsMe={member.follows_me}
-              />
-            </li>
+            <MemberRow key={member.id} member={member} />
           ))}
         </ul>
       )}
