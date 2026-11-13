@@ -64,9 +64,10 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Polish:** loading skeletons, pull-to-refresh, launch screen, nav motion, light/dark/system theme
 - [x] **Phase 2:** routines (your split), prefilled workout logging, rest timer, real stats
 - [ ] **Phase 2b:** offline set logging (queue + sync)
-- [ ] **Phase 3:** consistency heatmap and streaks
+- [x] **Consistency:** heatmap and streaks (shipped with Phase 2; full-year view still to come)
 - [ ] **Phase 4:** nutrition: search, barcode scanning, daily macros
 - [ ] **Phase 5:** progress charts and PR detection
-- [ ] **Phase 6:** profiles + social: bio, profile picture (private storage bucket, EXIF stripped), follows, opt-in sharing
+- [x] **Phase 3 (social):** approve-to-follow, workout posts in the feed (summaries only), likes, activity, member search and profiles
+- [ ] **Phase 6:** bio, profile picture (private storage bucket, EXIF stripped), comments
 - [ ] **Phase 7:** AI photo macro estimation
 - [ ] **Phase 8:** polish, accessibility, backups, data export
