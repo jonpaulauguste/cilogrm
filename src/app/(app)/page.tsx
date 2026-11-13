@@ -6,6 +6,7 @@ import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { TopBar } from "@/components/shell/top-bar";
 import { currentStreak } from "@/features/consistency/streak";
+import { getDayKcal } from "@/features/nutrition/queries";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
 import { getActiveWorkout, getActivity, getWorkoutCount } from "@/features/workouts/queries";
 import { requireMember } from "@/lib/auth/dal";
@@ -15,17 +16,18 @@ import { brand } from "@/lib/brand";
 export default async function HomePage() {
   const profile = await requireMember();
   const todayIso = todayIn(profile.timezone);
-  const [activity, workouts, active, posts, me] = await Promise.all([
+  const [activity, workouts, active, posts, me, kcal] = await Promise.all([
     getActivity(addDays(todayIso, -400), todayIso),
     getWorkoutCount(),
     getActiveWorkout(),
     getFeed(),
     getMemberProfile(profile.username),
+    getDayKcal(todayIso),
   ]);
 
   const today = [
     { value: currentStreak(Object.keys(activity), todayIso), label: "streak" },
-    { value: 0, label: "kcal" }, // Phase 4: nutrition
+    { value: kcal, label: "kcal" },
     { value: activity[todayIso] ?? 0, label: "sets" },
   ];
   const profileCounts = [
