@@ -37,6 +37,8 @@ export function BottomNav() {
           className={cn(
             "transition-[width,height] duration-300 ease-out-expo motion-reduce:transition-none",
             compact ? "size-[22px]" : "size-[26px]",
+            // Instagram-style feedback: the icon pops as it fills in.
+            active && "motion-safe:animate-tab-pop",
           )}
         />
       </Link>

@@ -8,9 +8,9 @@ export const brand = {
   shortName: "cilogrm",
   description: "Lift, eat, log. With friends.",
   /** Match the `--background` tokens so browser chrome blends in. */
-  lightBackground: "#ffffff",
-  darkBackground: "#000000",
+  lightBackground: "#fafafa",
+  darkBackground: "#111111",
   /** The icon is a white glyph on black in both themes. */
-  backgroundColor: "#000000",
-  accentColor: "#ffffff",
+  backgroundColor: "#111111",
+  accentColor: "#f3f3f3",
 } as const;

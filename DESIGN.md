@@ -2,17 +2,22 @@
 name: cilogrm
 description: Instagram-grade black & white feed app for lifting, eating and logging with friends.
 colors:
-  ink: "#000000"
-  paper: "#ffffff"
-  ink-muted-light: "oklch(0.48 0 0)"
-  ink-muted-dark: "oklch(0.68 0 0)"
-  surface-secondary-light: "oklch(0.96 0 0)"
-  surface-secondary-dark: "oklch(0.2 0 0)"
-  surface-card-dark: "oklch(0.13 0 0)"
-  hairline-light: "oklch(0.92 0 0)"
-  hairline-dark: "oklch(1 0 0 / 12%)"
-  glass-light: "oklch(1 0 0 / 72%)"
-  glass-dark: "oklch(0.18 0 0 / 62%)"
+  ink-light: "#111111"
+  ink-dark: "#f3f3f3"
+  paper-light: "#fafafa"
+  paper-dark: "#111111"
+  card-light: "#ffffff"
+  card-dark: "#1a1a1a"
+  raised-light: "#ffffff"
+  raised-dark: "#333333"
+  surface-secondary-light: "#f0f0f0"
+  surface-secondary-dark: "#222222"
+  ink-muted-light: "#666666"
+  ink-muted-dark: "#a3a3a3"
+  hairline-light: "#e5e5e5"
+  hairline-dark: "rgb(255 255 255 / 10%)"
+  glass-light: "rgb(250 250 250 / 75%)"
+  glass-dark: "rgb(30 30 30 / 65%)"
   destructive: "oklch(0.577 0.245 27.325)"
 typography:
   wordmark:
@@ -80,7 +85,7 @@ components:
 
 cilogrm executes the category standard on purpose: in the direction round the user chose the familiar feed-app idiom over distinctive worlds. Craft lives in precision, not novelty: pure black and white, a floating frosted tab bar that gets out of the way while you scroll, numbers set bold and tabular, and almost no words.
 
-The theme follows the operating system by default (Settings → Appearance can force Light or Dark). Daylight gym floors get white; late-night scrolling gets true black. Both are the same system inverted: every token is written once as `light-dark(<light>, <dark>)`, and `color-scheme` (from the OS or the `.light`/`.dark` class the server renders from a cookie) picks the side.
+The theme follows the operating system by default (Settings → Appearance can force Light or Dark). Daylight gym floors get off-white; late-night scrolling gets near-black. Both are the same system inverted: every token is written once as `light-dark(<light>, <dark>)`, and `color-scheme` (from the OS or the `.light`/`.dark` class the server renders from a cookie) picks the side.
 
 **Key Characteristics:**
 
@@ -91,23 +96,27 @@ The theme follows the operating system by default (Settings → Appearance can f
 
 ## Colors
 
+Never pure `#000` or `#FFF`. Pure extremes cause harsh contrast and OLED "halation" (bright text smearing over black while scrolling); near-black and off-white read the same but sit easier on the eye. Every text pairing below meets WCAG AA (≥4.5:1).
+
 ### Primary
 
-- **Ink** (`#000` light / `oklch(0.98 0 0)` dark): text, primary buttons, the Log button and active icons.
+- **Ink** (`#111111` light / `#F3F3F3` dark): text, primary buttons, the Log button and active icons. 18:1 / 17:1 on paper.
 
 ### Neutral
 
-- **Paper** (`#fff` light / `#000` dark): the ground.
-- **Secondary surface** (`oklch(0.96)` / `oklch(0.2)`): search field, drawer tiles, empty heat cells and the avatar placeholder.
-- **Muted ink** (`oklch(0.48)` / `oklch(0.68)`): captions and hints. Passes 4.5:1 on paper in both themes.
-- **Hairline** (`oklch(0.92)` / white at 12%): every divider and border, 1px only.
-- **Glass** (paper at 72% / `oklch(0.18)` at 62%): the tab bar only, with a backdrop blur.
+- **Paper** (`#FAFAFA` / `#111111`): the ground.
+- **Card** (`#FFFFFF` / `#1A1A1A`): sheets, drawers, popovers. One step lifted from paper.
+- **Raised** (`#FFFFFF` / `#333333`): the selected segment in a segmented control. Always _lighter_ than its track, so it reads as lifted in both themes.
+- **Secondary surface** (`#F0F0F0` / `#222222`): search field, drawer tiles, segmented-control tracks, the avatar placeholder.
+- **Muted ink** (`#666666` / `#A3A3A3`): captions and hints. At least 5:1 on paper and on secondary surfaces.
+- **Hairline** (`#E5E5E5` / white at 10%): every divider and border, 1px only.
+- **Glass** (paper at 75% / `#1E1E1E` at 65%): the tab bar only, with a backdrop blur.
 
 ### Named Rules
 
 **The No Hue Rule.** State is carried by value, weight and form (filled vs outline, opacity steps), never colour. Red (`destructive`) is reserved for errors and irreversible actions. The only other colour is Google's four-colour "G" on the sign-in button, which Google's branding guidelines require; it sits on a small white disc so the button itself stays ink.
 
-**The Foreground Ramp Rule.** Intensity scales (the heatmap) are opacity steps of the foreground: secondary, then 25%, 50%, 75% and 100%. They invert correctly in dark mode with no extra tokens.
+**The Foreground Ramp Rule.** Intensity scales (the heatmap) and loading skeletons are opacity steps of the foreground: 8% for empty or placeholder, then 25%, 50%, 75% and 100%. They invert correctly in dark mode with no extra tokens.
 
 ## Typography
 
@@ -170,12 +179,13 @@ Nothing else casts a shadow.
   - Log is a filled ink circle that opens a bottom drawer (Workout · Food).
   - **Compaction:** scrolling down more than 8px shrinks the bar to 48px and the icons to 22px. Scrolling up, or reaching the top 24px of the page, restores it.
   - Timing is 300ms with `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`); there is no transition under reduced motion.
+  - **Tab pop:** the newly active icon dips to 82% and springs back (`--animate-tab-pop`, 320ms, `--ease-spring`) as it fills in, like Instagram.
 
 - **Sidebar (lg+):** 44px rows, icon + 15px label, active row is semibold with a filled icon; hover fills with the secondary surface.
 
 ### Segmented Control
 
-Settings choices (Appearance): a secondary-surface track with a 4px inset; the selected option is a paper (background) tile with a soft 1px shadow, semibold label and heavier icon stroke. Implemented as a form of submit buttons with `aria-pressed`, so it works before JavaScript loads.
+Settings choices (Appearance): a secondary-surface track with a 4px inset; the selected option is a **raised** tile with a soft 1px shadow, semibold label and heavier icon stroke. Implemented as a form of submit buttons with `aria-pressed`, so it works before JavaScript loads. While saving, the tapped option looks selected immediately and swaps its icon for a spinner.
 
 ### Empty State (signature)
 
@@ -183,7 +193,21 @@ An outlined icon in a 2px ink ring (80px), a 20px bold title, an optional one-li
 
 ### Heatmap (signature)
 
-53 Sunday-first week columns of 12px cells with a 3px gap, using the foreground opacity ramp. Days in the future are blank. A "less ■■■■■ more" legend sits right-aligned beneath.
+Sunday-first week columns that always fit their container: columns share the width (`1fr`) and cells are square, with a 3px gap and 3px radius. Profile shows the last 26 weeks (about 11px cells on a phone); a full 53-week year would shrink cells to about 6px, so the year view gets its own screen. Month labels sit over the column containing the 1st; weekday labels show M, W and F only. Below the grid: "**N** days" on the left and a "less ■■■■■ more" legend on the right. Days in the future are blank.
+
+### Loading states
+
+- **Navigation:** every screen has a `loading.tsx` skeleton that mirrors its real layout, so content arrives without a jump. Skeleton blocks use foreground at 8% and pulse gently (still under Reduce Motion). The container carries `aria-busy`.
+- **Actions:** buttons show a spinner plus a short "-ing…" label while their action runs. The spinner keeps turning under Reduce Motion because it's essential status, not decoration.
+- **Pull to refresh:** in the installed app only (browsers already have their own). A card-coloured circle follows the finger at half speed; the arrow flips once the pull is far enough, then becomes a spinner while the screen re-fetches.
+
+### Page transition
+
+Each screen fades in and rises 6px over 220ms (`--animate-page-in`, `--ease-out-expo`) via `(app)/template.tsx`. It's subtle enough that tab switching still feels instant, and it's off under Reduce Motion.
+
+### Launch screen
+
+iOS home-screen launches show the dumbbell mark (26% of the short side) centred on `#111111`. There is one image per iPhone screen class, generated at build time (`src/app/splash`). Android builds its launch screen from the manifest icon and background colour.
 
 ## Do's and Don'ts
 

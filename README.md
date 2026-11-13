@@ -2,7 +2,7 @@
 
 A play on "kilogram": a home-screen web app (PWA) for tracking workouts, training consistency and nutrition with friends. It is built to run entirely on free tiers.
 
-> **Status:** Phase 0 (foundation). See the [roadmap](#roadmap).
+> **Status:** Phase 1 complete (sign-in, invites, membership). See the [roadmap](#roadmap).
 
 ## Stack
 
@@ -42,7 +42,7 @@ docs/            architecture decisions (adr/) and the security model
 src/app/         routes, layouts, manifest and generated icons
 src/components/  shared UI (shadcn components live in ui/)
 src/lib/         env validation, Supabase clients, security helpers
-src/proxy.ts     per-request CSP nonce (and, from Phase 1, session refresh)
+src/proxy.ts     per-request CSP nonce + Supabase session refresh
 supabase/        local config, migrations, seed data and database tests
 ```
 
@@ -60,11 +60,12 @@ The full model is in [docs/security.md](docs/security.md). In short:
 ## Roadmap
 
 - [x] **Phase 0:** foundation (tooling, CI, security headers, PWA shell)
-- [ ] **Phase 1:** auth (Google + magic link), invites, profiles, RLS + tests
-- [ ] **Phase 2:** workout logging with offline support
+- [x] **Phase 1:** Google sign-in, invite-only membership, profiles, RLS + tests
+- [x] **Polish:** loading skeletons, pull-to-refresh, launch screen, nav motion, light/dark/system theme
+- [ ] **Phase 2:** routines (your split) and workout logging with offline support
 - [ ] **Phase 3:** consistency heatmap and streaks
 - [ ] **Phase 4:** nutrition: search, barcode scanning, daily macros
 - [ ] **Phase 5:** progress charts and PR detection
-- [ ] **Phase 6:** opt-in sharing with friends
+- [ ] **Phase 6:** profiles + social: bio, profile picture (private storage bucket, EXIF stripped), follows, opt-in sharing
 - [ ] **Phase 7:** AI photo macro estimation
 - [ ] **Phase 8:** polish, accessibility, backups, data export

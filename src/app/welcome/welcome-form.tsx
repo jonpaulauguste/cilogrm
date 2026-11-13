@@ -3,6 +3,8 @@
 import { cn } from "cn";
 import { useActionState } from "react";
 
+import { Spinner } from "@/components/ui/spinner";
+
 import { redeemInvite, type WelcomeState } from "./actions";
 
 const fieldClass =
@@ -94,7 +96,14 @@ export function WelcomeForm({ initialCode }: { initialCode?: string }) {
           pending && "opacity-60",
         )}
       >
-        {pending ? "Joining…" : "Join"}
+        {pending ? (
+          <span className="flex items-center justify-center gap-2">
+            <Spinner label="Joining" />
+            Joining…
+          </span>
+        ) : (
+          "Join"
+        )}
       </button>
     </form>
   );
