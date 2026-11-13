@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 
+import { SegmentButton } from "./segment-button";
+
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
@@ -18,7 +20,8 @@ interface SegmentedFormProps<T extends string> {
 
 /**
  * iOS-style segmented control built from a form of submit buttons, so it works
- * before JavaScript loads and needs no client state (see DESIGN.md).
+ * before JavaScript loads. Each option is a small client component only so it
+ * can show a pending state (see segment-button.tsx).
  */
 export function SegmentedForm<T extends string>({
   action,
@@ -39,23 +42,16 @@ export function SegmentedForm<T extends string>({
       {options.map(({ value, label: optionLabel, icon: Icon }) => {
         const selected = value === current;
         return (
-          <button
+          <SegmentButton
             key={value}
-            type="submit"
             name={name}
             value={value}
-            aria-pressed={selected}
-            className={cn(
-              "flex flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors",
-              Icon ? "h-16" : "h-11",
-              selected
-                ? "bg-background font-semibold shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {Icon && <Icon className="size-5" strokeWidth={selected ? 2.25 : 1.75} aria-hidden />}
-            {optionLabel}
-          </button>
+            label={optionLabel}
+            selected={selected}
+            icon={
+              Icon && <Icon className="size-5" strokeWidth={selected ? 2.25 : 1.75} aria-hidden />
+            }
+          />
         );
       })}
     </form>

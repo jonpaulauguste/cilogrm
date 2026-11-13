@@ -60,7 +60,7 @@ export const config = {
       // Skip API routes, static assets, and generated metadata files: they
       // don't render HTML or need a session.
       source:
-        "/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|icons/|manifest.webmanifest).*)",
+        "/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|icons/|splash/|manifest.webmanifest).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

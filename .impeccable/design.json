@@ -1,31 +1,69 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-13T13:40:00Z",
+  "generatedAt": "2026-11-13T15:20:05+00:00",
   "title": "Design System: cilogrm",
   "extensions": {
     "colorMeta": {
-      "ink": {
+      "ink-light": {
         "role": "primary",
-        "displayName": "Ink",
-        "canonical": "oklch(0 0 0)",
-        "tonalRamp": [
-          "oklch(0.15 0 0)",
-          "oklch(0.26 0 0)",
-          "oklch(0.37 0 0)",
-          "oklch(0.48 0 0)",
-          "oklch(0.6 0 0)",
-          "oklch(0.72 0 0)",
-          "oklch(0.84 0 0)",
-          "oklch(0.95 0 0)"
-        ]
+        "displayName": "Ink (light)",
+        "canonical": "#111111"
       },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "oklch(1 0 0)" },
-      "ink-muted-light": { "role": "neutral", "displayName": "Muted ink (light)" },
-      "ink-muted-dark": { "role": "neutral", "displayName": "Muted ink (dark)" },
-      "surface-secondary-light": { "role": "neutral", "displayName": "Secondary surface (light)" },
-      "surface-secondary-dark": { "role": "neutral", "displayName": "Secondary surface (dark)" },
-      "glass-light": { "role": "neutral", "displayName": "Tab-bar glass (light)" },
-      "glass-dark": { "role": "neutral", "displayName": "Tab-bar glass (dark)" },
+      "ink-dark": {
+        "role": "primary",
+        "displayName": "Ink (dark)",
+        "canonical": "#f3f3f3"
+      },
+      "paper-light": {
+        "role": "neutral",
+        "displayName": "Paper (light)",
+        "canonical": "#fafafa"
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper (dark)",
+        "canonical": "#111111"
+      },
+      "card-light": {
+        "role": "neutral",
+        "displayName": "Card (light)",
+        "canonical": "#ffffff"
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Card (dark)",
+        "canonical": "#1a1a1a"
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Raised (light)",
+        "canonical": "#ffffff"
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised (dark)",
+        "canonical": "#333333"
+      },
+      "surface-secondary-light": {
+        "role": "neutral",
+        "displayName": "Secondary surface (light)",
+        "canonical": "#f0f0f0"
+      },
+      "surface-secondary-dark": {
+        "role": "neutral",
+        "displayName": "Secondary surface (dark)",
+        "canonical": "#222222"
+      },
+      "ink-muted-light": {
+        "role": "neutral",
+        "displayName": "Muted ink (light)",
+        "canonical": "#666666"
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted ink (dark)",
+        "canonical": "#a3a3a3"
+      },
       "destructive": {
         "role": "error",
         "displayName": "Destructive",
@@ -37,9 +75,18 @@
         "displayName": "Wordmark",
         "purpose": "The lowercase cilogrm logotype on Home only."
       },
-      "title": { "displayName": "Page title", "purpose": "One per screen, in the top bar." },
-      "stat": { "displayName": "Stat", "purpose": "Bold tabular figures over a 12px caption." },
-      "caption": { "displayName": "Caption", "purpose": "Single muted words under numbers." }
+      "title": {
+        "displayName": "Page title",
+        "purpose": "One per screen, in the top bar."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Bold tabular figures over a 12px caption."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Single muted words under numbers."
+      }
     },
     "shadows": [
       {
@@ -52,7 +99,22 @@
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Tab-bar compaction (300ms) and Log button resize."
+        "purpose": "Tab-bar compaction and page fade-in."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Tab icon pop."
+      },
+      {
+        "name": "tab-pop",
+        "value": "320ms ease-spring, scale 1 \u2192 0.82 \u2192 1",
+        "purpose": "Newly active tab icon."
+      },
+      {
+        "name": "page-in",
+        "value": "220ms ease-out-expo, opacity 0 + 6px rise",
+        "purpose": "Each screen arriving."
       },
       {
         "name": "press",
@@ -60,7 +122,13 @@
         "purpose": "Tap feedback on tabs, tiles and buttons."
       }
     ],
-    "breakpoints": [{ "name": "lg", "value": "1024px", "purpose": "Tab bar becomes a left rail." }]
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Tab bar becomes a left rail."
+      }
+    ]
   },
   "components": [
     {
@@ -69,7 +137,7 @@
       "refersTo": "button-primary",
       "description": "The single pill action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Find friends</button>",
-      "css": ".ds-btn-primary { background: var(--primary, #000); color: var(--primary-foreground, #fff); border: none; border-radius: 9999px; padding: 10px 20px; font: 600 14px/1.2 Geist, system-ui, sans-serif; transition: transform 150ms; cursor: pointer; } .ds-btn-primary:active { transform: scale(0.95); } .ds-btn-primary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { background: var(--primary, #111); color: var(--primary-foreground, #fff); border: none; border-radius: 9999px; padding: 10px 20px; font: 600 14px/1.2 Geist, system-ui, sans-serif; transition: transform 150ms; cursor: pointer; } .ds-btn-primary:active { transform: scale(0.95); } .ds-btn-primary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }"
     },
     {
       "name": "Tab Bar",
@@ -77,7 +145,7 @@
       "refersTo": "tab-bar",
       "description": "Floating frosted pill with five icon-only tabs; active tab filled; compacts on scroll down.",
       "html": "<nav class=\"ds-tabbar\" aria-label=\"Primary\"><a class=\"ds-tab\" aria-current=\"page\" aria-label=\"Home\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linejoin=\"round\"><path d=\"M3.5 10.2 12 3.5l8.5 6.7V20a.5.5 0 0 1-.5.5h-5v-6.25h-6v6.25H4a.5.5 0 0 1-.5-.5z\"/></svg></a><a class=\"ds-tab\" aria-label=\"Search\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"10.75\" cy=\"10.75\" r=\"6.75\"/><path d=\"m20.5 20.5-4.9-4.9\"/></svg></a><span class=\"ds-tab\"><button class=\"ds-log\" aria-label=\"Log\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button></span><a class=\"ds-tab\" aria-label=\"Activity\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linejoin=\"round\"><path d=\"M12 20.25S3.5 15.4 3.5 9.25A4.25 4.25 0 0 1 12 7.1a4.25 4.25 0 0 1 8.5 2.15c0 6.15-8.5 11-8.5 11z\"/></svg></a><a class=\"ds-tab\" aria-label=\"Profile\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4.25\"/><path d=\"M4 20.5c1.4-3.7 4.4-5.75 8-5.75s6.6 2.05 8 5.75\"/></svg></a></nav>",
-      "css": ".ds-tabbar { display: flex; align-items: center; width: 336px; height: 64px; padding: 0 6px; border-radius: 9999px; background: var(--glass, rgba(255,255,255,.72)); border: 1px solid var(--glass-border, rgba(0,0,0,.08)); box-shadow: 0 8px 32px -8px rgb(0 0 0 / .25); backdrop-filter: blur(24px) saturate(1.5); color: var(--foreground, #000); } .ds-tab { flex: 1; display: grid; place-items: center; height: 100%; color: inherit; } .ds-tab:hover { opacity: .6; } .ds-log { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; border: none; background: var(--primary, #000); color: var(--primary-foreground, #fff); cursor: pointer; } .ds-log:active { transform: scale(.9); }"
+      "css": ".ds-tabbar { display: flex; align-items: center; width: 336px; height: 64px; padding: 0 6px; border-radius: 9999px; background: var(--glass, rgba(255,255,255,.72)); border: 1px solid var(--glass-border, rgba(0,0,0,.08)); box-shadow: 0 8px 32px -8px rgb(0 0 0 / .25); backdrop-filter: blur(24px) saturate(1.5); color: var(--foreground, #111); } .ds-tab { flex: 1; display: grid; place-items: center; height: 100%; color: inherit; } .ds-tab:hover { opacity: .6; } .ds-log { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9999px; border: none; background: var(--primary, #111); color: var(--primary-foreground, #fff); cursor: pointer; } .ds-log:active { transform: scale(.9); }"
     },
     {
       "name": "Search Field",
@@ -85,7 +153,7 @@
       "refersTo": "search-field",
       "description": "Filled secondary field, no border, leading icon.",
       "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Search\"></label>",
-      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--secondary, #f4f4f4); color: var(--muted-foreground, #6b6b6b); } .ds-search input { flex: 1; border: none; background: none; outline: none; font: 16px Geist, system-ui, sans-serif; color: var(--foreground, #000); } .ds-search:focus-within { box-shadow: 0 0 0 2px var(--ring, rgba(0,0,0,.4)); }"
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--secondary, #f4f4f4); color: var(--muted-foreground, #6b6b6b); } .ds-search input { flex: 1; border: none; background: none; outline: none; font: 16px Geist, system-ui, sans-serif; color: var(--foreground, #111); } .ds-search:focus-within { box-shadow: 0 0 0 2px var(--ring, rgba(0,0,0,.4)); }"
     },
     {
       "name": "Empty State",
@@ -99,7 +167,7 @@
       "kind": "custom",
       "description": "Year of training as Sunday-first week columns; intensity = foreground opacity.",
       "html": "<div class=\"ds-heat\"><i></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l4\"></i><i></i><i class=\"l2\"></i><i></i><i class=\"l4\"></i><i class=\"l1\"></i><i class=\"l3\"></i><i></i><i class=\"l2\"></i><i class=\"l4\"></i></div>",
-      "css": ".ds-heat { display: inline-grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 3px; } .ds-heat i { width: 12px; height: 12px; border-radius: 3px; background: var(--secondary, #f4f4f4); } .ds-heat .l1 { background: rgb(0 0 0 / .25); } .ds-heat .l2 { background: rgb(0 0 0 / .5); } .ds-heat .l3 { background: rgb(0 0 0 / .75); } .ds-heat .l4 { background: #000; }"
+      "css": ".ds-heat { display: inline-grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); gap: 3px; } .ds-heat i { width: 12px; height: 12px; border-radius: 3px; background: var(--secondary, #f4f4f4); } .ds-heat .l1 { background: rgb(0 0 0 / .25); } .ds-heat .l2 { background: rgb(0 0 0 / .5); } .ds-heat .l3 { background: rgb(0 0 0 / .75); } .ds-heat .l4 { background: #111; }"
     }
   ],
   "narrative": {

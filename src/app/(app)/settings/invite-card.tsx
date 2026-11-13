@@ -3,6 +3,8 @@
 import { Check, Copy, Share } from "lucide-react";
 import { useActionState, useState } from "react";
 
+import { Spinner } from "@/components/ui/spinner";
+
 import { createInvite, type InviteState } from "./actions";
 
 /** Create a single-use invite link and share or copy it. */
@@ -58,7 +60,14 @@ export function InviteCard() {
         disabled={pending}
         className="h-11 w-full rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-[transform,opacity] active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? "Creating…" : "Create invite link"}
+        {pending ? (
+          <span className="flex items-center justify-center gap-2">
+            <Spinner label="Creating invite" />
+            Creating…
+          </span>
+        ) : (
+          "Create invite link"
+        )}
       </button>
       {state.status === "error" && (
         <p role="alert" className="text-sm text-destructive">

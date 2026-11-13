@@ -53,7 +53,10 @@ export function Sidebar({ username }: { username: string }) {
                 active && "font-semibold",
               )}
             >
-              <Icon active={active} className="size-6" />
+              <Icon
+                active={active}
+                className={cn("size-6", active && "motion-safe:animate-tab-pop")}
+              />
               {label}
             </Link>
           );

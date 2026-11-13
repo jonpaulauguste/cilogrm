@@ -1,4 +1,5 @@
 import { BottomNav } from "@/components/shell/bottom-nav";
+import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { Sidebar } from "@/components/shell/sidebar";
 import { requireMember } from "@/lib/auth/dal";
 
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </div>
       <BottomNav />
+      <PullToRefresh />
     </>
   );
 }

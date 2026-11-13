@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 
 import { brand } from "@/lib/brand";
+import { startupImages } from "@/lib/splash-screens";
 import { THEME_COOKIE, parseTheme, themeClass, type Theme } from "@/lib/theme";
 
 import "./globals.css";
@@ -19,7 +20,13 @@ export const metadata: Metadata = {
   applicationName: brand.name,
   // "default" lets iOS pick status-bar text that contrasts with theme-color in
   // both light and dark mode ("black-translucent" would vanish on white).
-  appleWebApp: { capable: true, title: brand.shortName, statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: brand.shortName,
+    statusBarStyle: "default",
+    // Branded launch screen instead of a white flash when opening the app.
+    startupImage: startupImages(),
+  },
   formatDetection: { telephone: false },
   // Private app for friends: keep it out of search engines.
   robots: { index: false, follow: false },
