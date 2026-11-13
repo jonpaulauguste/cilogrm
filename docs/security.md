@@ -1,0 +1,42 @@
+# Security model
+
+A living document. Update it whenever a feature changes what data we hold or who can reach it.
+
+## Assets we protect
+
+- **Health data:** body weight, nutrition, training history. It's personal, and users expect it to stay private.
+- **Account access:** Google identities and email addresses.
+- **Secrets:** Supabase secret key, third-party API keys.
+
+## Trust boundaries
+
+```
+Browser ──(publishable key + user JWT)──▶ Supabase (Postgres + RLS)
+   │
+   └──▶ Next.js server (Vercel) ──(server-only secrets)──▶ USDA / Gemini / Upstash
+```
+
+The browser is untrusted. Anything it sends is validated on the server, and every database row is protected by Row Level Security, whoever sends the query.
+
+## Controls
+
+| Threat                     | Control                                                                               | Status     |
+| -------------------------- | ------------------------------------------------------------------------------------- | ---------- |
+| XSS                        | Nonce-based CSP with `strict-dynamic` (ADR 0001); React escaping                      | ✅ Phase 0 |
+| Clickjacking               | `frame-ancestors 'none'` + `X-Frame-Options: DENY`                                    | ✅ Phase 0 |
+| Protocol downgrade         | HSTS (2 years, preload) + `upgrade-insecure-requests`                                 | ✅ Phase 0 |
+| Secret leakage to client   | `server-only` import on secret-bearing modules; only `NEXT_PUBLIC_*` vars are bundled | ✅ Phase 0 |
+| Misconfiguration           | Env validated with Zod at first use; fails loudly                                     | ✅ Phase 0 |
+| Vulnerable dependencies    | Dependabot + `pnpm audit` in CI                                                       | ✅ Phase 0 |
+| Reading other users' data  | RLS on every table, deny by default; pgTAP tests per policy                           | ⏳ Phase 1 |
+| Unauthorized signup        | Invite-only, enforced by an auth hook; hashed, expiring, single-use codes             | ⏳ Phase 1 |
+| Credential stuffing        | No passwords: Google OAuth + magic links only                                         | ⏳ Phase 1 |
+| Session forgery            | Server identifies users via `getClaims()`/`getUser()`, never `getSession()`           | ⏳ Phase 1 |
+| Abuse of paid/limited APIs | Per-user rate limits (Upstash) on food search and AI                                  | ⏳ Phase 4 |
+| Location leakage in photos | EXIF stripped client-side before upload; private bucket + signed URLs                 | ⏳ Phase 7 |
+| Over-sharing to friends    | Friends see summaries via `SECURITY DEFINER` functions, never raw rows                | ⏳ Phase 6 |
+
+## Known accepted risks
+
+- `style-src 'unsafe-inline'` (see ADR 0001).
+- Free-tier Supabase has no automatic backups. Mitigated by a weekly encrypted `pg_dump` (Phase 8).

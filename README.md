@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gym Tracker
 
-## Getting Started
+A home-screen web app (PWA) for tracking workouts, training consistency and nutrition with friends. It is built to run entirely on free tiers.
 
-First, run the development server:
+> **Status:** Phase 0 (foundation). See the [roadmap](#roadmap).
+
+## Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript (strict)
+- **UI:** Tailwind CSS v4, shadcn/ui (Radix), Lucide icons
+- **Backend:** Supabase (Postgres, Auth, Row Level Security, Storage)
+- **Hosting:** Vercel
+- **Quality:** Vitest, Playwright, pgTAP, ESLint, Prettier, GitHub Actions, Dependabot
+
+## Getting started
+
+Prerequisites: Node 22+ (`.nvmrc` pins 24 LTS), pnpm (`corepack enable pnpm`), and Docker for the local database.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local   # then fill in values printed by the next command
+pnpm db:start                # local Supabase in Docker
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command                     | What it does                                                |
+| --------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                  | Start the dev server                                        |
+| `pnpm check`                | Lint, typecheck, format check and unit tests (what CI runs) |
+| `pnpm test` / `test:watch`  | Unit tests (Vitest)                                         |
+| `pnpm db:start` / `db:stop` | Start or stop the local Supabase stack                      |
+| `pnpm db:reset`             | Re-apply migrations and seed data locally                   |
+| `pnpm db:test`              | Run database (RLS) tests with pgTAP                         |
+| `pnpm db:types`             | Regenerate TypeScript types from the database schema        |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project layout
 
-## Learn More
+```text
+docs/            architecture decisions (adr/) and the security model
+src/app/         routes, layouts, manifest and generated icons
+src/components/  shared UI (shadcn components live in ui/)
+src/lib/         env validation, Supabase clients, security helpers
+src/proxy.ts     per-request CSP nonce (and, from Phase 1, session refresh)
+supabase/        local config, migrations, seed data and database tests
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Security
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The full model is in [docs/security.md](docs/security.md). In short:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Row Level Security on every table
+- Invite-only, passwordless auth
+- Nonce-based Content Security Policy ([ADR 0001](docs/adr/0001-nonce-based-csp.md))
+- Strict security headers
+- Server-only secrets
+- Dependency scanning in CI
 
-## Deploy on Vercel
+## Roadmap
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] **Phase 0:** foundation (tooling, CI, security headers, PWA shell)
+- [ ] **Phase 1:** auth (Google + magic link), invites, profiles, RLS + tests
+- [ ] **Phase 2:** workout logging with offline support
+- [ ] **Phase 3:** consistency heatmap and streaks
+- [ ] **Phase 4:** nutrition: search, barcode scanning, daily macros
+- [ ] **Phase 5:** progress charts and PR detection
+- [ ] **Phase 6:** opt-in sharing with friends
+- [ ] **Phase 7:** AI photo macro estimation
+- [ ] **Phase 8:** polish, accessibility, backups, data export
