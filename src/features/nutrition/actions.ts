@@ -9,11 +9,13 @@ import { createClient } from "@/lib/supabase/server";
 
 import { perServingToPer100 } from "./macros";
 import {
+  bodyStatsInput,
   customFoodInput,
   isoDate,
   logFoodInput,
   targetsInput,
   updateEntryInput,
+  type BodyStatsInput,
   type CustomFoodInput,
   type LogFoodInput,
 } from "./schemas";
@@ -165,6 +167,25 @@ export async function setTargets(_prev: ActionResult, formData: FormData): Promi
 
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", profile.id);
+  if (error) return { ok: false, message: "Couldn't save targets." };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** TDEE calculator: remember the stats and apply the suggested targets. */
+export async function saveBodyStats(input: BodyStatsInput): Promise<ActionResult> {
+  const profile = await requireMember();
+  const parsed = bodyStatsInput.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Check your height, weight and age." };
+  const { targets, ...stats } = parsed.data;
+
+  const supabase = await createClient();
+  const { error: statsError } = await supabase
+    .from("body_stats")
+    .upsert(stats, { onConflict: "user_id" });
+  if (statsError) return { ok: false, message: "Couldn't save your stats." };
+
+  const { error } = await supabase.from("profiles").update(targets).eq("id", profile.id);
   if (error) return { ok: false, message: "Couldn't save targets." };
   revalidatePath("/", "layout");
   return { ok: true };

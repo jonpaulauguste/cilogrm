@@ -95,3 +95,25 @@ export async function getCustomFoods(): Promise<Food[]> {
     toFood({ ...row, source: "custom", external_id: null, custom_food_id: row.id }),
   );
 }
+
+export interface SavedBodyStats {
+  height_cm: number;
+  weight_kg: number;
+  birth_year: number;
+  sex: "male" | "female" | "unspecified";
+  activity: "sedentary" | "light" | "moderate" | "very" | "extra";
+  goal: "cut" | "maintain" | "bulk";
+}
+
+/** Your saved calculator inputs, if any (owner-only table). */
+export async function getBodyStats(): Promise<SavedBodyStats | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("body_stats")
+    .select("height_cm, weight_kg, birth_year, sex, activity, goal")
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load body stats: ${error.message}`);
+  return data
+    ? { ...data, height_cm: Number(data.height_cm), weight_kg: Number(data.weight_kg) }
+    : null;
+}

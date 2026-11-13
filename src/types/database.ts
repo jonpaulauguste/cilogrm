@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "custom_foods": {
+            "body_stats": {
+                  Row: {
+                    "activity": Database["public"]['Enums']["activity_level"],"birth_year": number,"goal": Database["public"]['Enums']["weight_goal"],"height_cm": number,"sex": Database["public"]['Enums']["sex_for_formula"],"updated_at": string,"user_id": string,"weight_kg": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity": Database["public"]['Enums']["activity_level"],"birth_year": number,"goal": Database["public"]['Enums']["weight_goal"],"height_cm": number,"sex": Database["public"]['Enums']["sex_for_formula"],"updated_at"?: string,"user_id"?: string,"weight_kg": number
+                  }
+                  Update: {
+                    "activity"?: Database["public"]['Enums']["activity_level"],"birth_year"?: number,"goal"?: Database["public"]['Enums']["weight_goal"],"height_cm"?: number,"sex"?: Database["public"]['Enums']["sex_for_formula"],"updated_at"?: string,"user_id"?: string,"weight_kg"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "body_stats_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"custom_foods": {
                   Row: {
                     "brand": string | null,"carbs_100": number,"created_at": string,"fat_100": number,"id": string,"kcal_100": number,"name": string,"protein_100": number,"serving_g": number | null,"serving_label": string | null,"user_id": string
                   }
@@ -345,7 +365,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","food_source": "usda"|"off"|"custom","meal": "breakfast"|"lunch"|"dinner"|"snack","weight_unit": "kg"|"lb"
+            "activity_level": "sedentary"|"light"|"moderate"|"very"|"extra","exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","food_source": "usda"|"off"|"custom","meal": "breakfast"|"lunch"|"dinner"|"snack","sex_for_formula": "male"|"female"|"unspecified","weight_goal": "cut"|"maintain"|"bulk","weight_unit": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -465,7 +485,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"food_source": ["usda", "off", "custom"],"meal": ["breakfast", "lunch", "dinner", "snack"],"weight_unit": ["kg", "lb"]
+            "activity_level": ["sedentary", "light", "moderate", "very", "extra"],"exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"food_source": ["usda", "off", "custom"],"meal": ["breakfast", "lunch", "dinner", "snack"],"sex_for_formula": ["male", "female", "unspecified"],"weight_goal": ["cut", "maintain", "bulk"],"weight_unit": ["kg", "lb"]
           }
         }
 } as const

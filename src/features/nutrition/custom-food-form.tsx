@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
@@ -21,9 +22,11 @@ const inputClass =
 export function CustomFoodForm({
   initialName,
   onCreated,
+  onBack,
 }: {
   initialName: string;
   onCreated: (food: Food) => void;
+  onBack: () => void;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +55,17 @@ export function CustomFoodForm({
         });
       }}
     >
-      <h2 className="text-lg font-bold tracking-tight">New food</h2>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to search"
+          className="-ml-2 grid size-9 place-items-center rounded-full hover:bg-secondary"
+        >
+          <ChevronLeft className="size-6" strokeWidth={1.75} aria-hidden />
+        </button>
+        <h2 className="text-lg font-bold tracking-tight">New food</h2>
+      </div>
       <input
         name="name"
         defaultValue={initialName}

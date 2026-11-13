@@ -71,3 +71,24 @@ export const targetsInput = z.object({
   carbs_target_g: optionalInt(0, 2000),
   fat_target_g: optionalInt(0, 1000),
 });
+
+/** TDEE calculator: stats (always kg / cm) plus the targets the member accepted. */
+export const bodyStatsInput = z.object({
+  height_cm: z.number().min(100).max(250),
+  weight_kg: z.number().min(30).max(300),
+  birth_year: z
+    .number()
+    .int()
+    .min(1900)
+    .max(new Date().getUTCFullYear() - 13),
+  sex: z.enum(["male", "female", "unspecified"]),
+  activity: z.enum(["sedentary", "light", "moderate", "very", "extra"]),
+  goal: z.enum(["cut", "maintain", "bulk"]),
+  targets: z.object({
+    kcal_target: z.number().int().min(800).max(10000),
+    protein_target_g: z.number().int().min(0).max(1000),
+    carbs_target_g: z.number().int().min(0).max(2000),
+    fat_target_g: z.number().int().min(0).max(1000),
+  }),
+});
+export type BodyStatsInput = z.infer<typeof bodyStatsInput>;

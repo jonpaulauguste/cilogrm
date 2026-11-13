@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isPlausible } from "./macros";
-import type { Food } from "./types";
+import type { Food, Serving } from "./types";
 
 /*
  * Parses USDA FoodData Central /foods/search results into our Food shape.
@@ -62,31 +62,52 @@ function pick(nutrients: z.infer<typeof nutrient>[], ...numbers: string[]): numb
   return null;
 }
 
-function serving(food: z.infer<typeof usdaFood>): Pick<Food, "serving_g" | "serving_label"> {
+// "1 large", "1 slice", "1 bar": how people actually count food.
+const NATURAL_UNIT =
+  /^1 (extra large|small|medium|large|jumbo|slice|piece|egg|item|serving|bar|link|patty|fillet|breast|thigh|drumstick|wing|cookie|muffin|bagel|tortilla|container|packet|pouch|bottle|can|stick|scoop|banana|apple)\b/i;
+const MEASURING_UNIT =
+  /\b(cup|oz|ounce|tbsp|tablespoon|tsp|teaspoon|fl oz|ml|liter|pint|quart)s?\b/i;
+
+/** Lower is better: natural single units, then other "1 …" units, then cups/oz. */
+export function servingRank(label: string): number {
+  if (NATURAL_UNIT.test(label)) return 0;
+  if (/^1 /.test(label) && !MEASURING_UNIT.test(label)) return 1;
+  return 2;
+}
+
+export function servingsFrom(food: z.infer<typeof usdaFood>): Serving[] {
+  const servings: Serving[] = [];
   const unit = food.servingSizeUnit?.toLowerCase();
-  // Branded: label serving. ml is treated as ~g (close enough for drinks).
+  // Branded: the label serving. ml is treated as ~g (close enough for drinks).
   if (
     food.servingSize &&
     food.servingSize > 0 &&
     unit &&
     ["g", "grm", "ml", "mlt"].includes(unit)
   ) {
-    return {
-      serving_g: round1(food.servingSize),
-      serving_label: food.householdServingFullText
+    const g = round1(food.servingSize);
+    servings.push({
+      label: food.householdServingFullText
         ? food.householdServingFullText.toLowerCase().slice(0, 60)
-        : null,
-    };
+        : `${g} g serving`,
+      g,
+    });
   }
-  // Survey foods: the first household measure ("1 cup", "1 medium").
-  const measure = food.foodMeasures?.find((m) => m.gramWeight && m.gramWeight > 0);
-  if (measure?.gramWeight) {
-    return {
-      serving_g: round1(measure.gramWeight),
-      serving_label: measure.disseminationText?.slice(0, 60) ?? null,
-    };
+  // Survey foods: household measures ("1 large", "1 slice", "1 cup").
+  const seen = new Set(servings.map((s) => s.label));
+  for (const m of food.foodMeasures ?? []) {
+    const label = m.disseminationText?.trim().slice(0, 60);
+    if (!label || !m.gramWeight || m.gramWeight <= 0 || seen.has(label)) continue;
+    if (/quantity not specified/i.test(label)) continue;
+    seen.add(label);
+    servings.push({ label, g: round1(m.gramWeight) });
   }
-  return { serving_g: null, serving_label: null };
+  // Stable sort: USDA's own order is kept within each rank.
+  return servings
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => servingRank(a.s.label) - servingRank(b.s.label) || a.i - b.i)
+    .map(({ s }) => s)
+    .slice(0, 8);
 }
 
 /** One USDA search hit → Food, or null if it's malformed or implausible. */
@@ -95,6 +116,7 @@ export function parseUsdaFood(raw: unknown): Food | null {
   if (!parsed.success) return null;
   const food = parsed.data;
   const n = food.foodNutrients;
+  const servings = servingsFrom(food);
 
   const protein = pick(n, "203") ?? 0;
   const carbs = pick(n, "205") ?? 0;
@@ -115,7 +137,9 @@ export function parseUsdaFood(raw: unknown): Food | null {
     protein_100: round1(protein),
     carbs_100: round1(carbs),
     fat_100: round1(fat),
-    ...serving(food),
+    serving_g: servings[0]?.g ?? null,
+    serving_label: servings[0]?.label ?? null,
+    ...(servings.length > 0 && { servings }),
   };
   return isPlausible(result) ? result : null;
 }

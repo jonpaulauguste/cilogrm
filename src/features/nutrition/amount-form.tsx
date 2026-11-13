@@ -1,14 +1,33 @@
 "use client";
 
 import { cn } from "cn";
+import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
 
 import { macrosFor } from "./macros";
-import { MEALS, type Food, type Meal } from "./types";
+import { MEALS, type Food, type Meal, type Serving } from "./types";
 
 const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
+
+/** Every way this food can be measured, natural portions first. */
+export function servingsOf(food: Food): Serving[] {
+  if (food.servings?.length) return food.servings;
+  if (food.serving_g) {
+    return [
+      { label: food.serving_label ?? `${fmt.format(food.serving_g)} g serving`, g: food.serving_g },
+    ];
+  }
+  return [];
+}
+
+const PREVIEW = [
+  { key: "kcal", label: "kcal", dot: "bg-macro-kcal" },
+  { key: "protein", label: "protein", dot: "bg-macro-protein" },
+  { key: "carbs", label: "carbs", dot: "bg-macro-carbs" },
+  { key: "fat", label: "fat", dot: "bg-macro-fat" },
+] as const;
 
 interface AmountFormProps {
   food: Food;
@@ -17,13 +36,15 @@ interface AmountFormProps {
   submitLabel: string;
   pending: boolean;
   error: string | null;
-  onSubmit: (grams: number, meal: Meal) => void;
+  /** grams, meal, and the serving it was measured in (null = grams). */
+  onSubmit: (grams: number, meal: Meal, serving: Serving | null) => void;
+  onBack?: () => void;
   onDelete?: () => void;
 }
 
 /**
- * How much, and which meal. Amount is in grams or servings (when the food has
- * a serving size); the macros preview updates as you type.
+ * How much, and which meal. Measure in any of the food's servings ("1 large",
+ * "1 slice") or grams; the macros preview updates as you type.
  */
 export function AmountForm({
   food,
@@ -33,44 +54,68 @@ export function AmountForm({
   pending,
   error,
   onSubmit,
+  onBack,
   onDelete,
 }: AmountFormProps) {
-  const serving = food.serving_g;
-  // Start in servings when the amount is a whole number of servings.
-  const startInServings = serving !== null && Number.isInteger(initialGrams / serving);
-  const [unit, setUnit] = useState<"g" | "serving">(startInServings ? "serving" : "g");
+  const servings = servingsOf(food);
+  // Start in the first serving that divides the amount evenly (e.g. 100 g of
+  // eggs = 2 × "1 large"), otherwise grams. -1 means grams.
+  const start = servings.findIndex((s) =>
+    Number.isInteger(Math.round((initialGrams / s.g) * 100) / 100),
+  );
+  const [unit, setUnit] = useState(start);
   const [amount, setAmount] = useState(
-    String(startInServings && serving ? initialGrams / serving : initialGrams),
+    String(start >= 0 ? Math.round((initialGrams / servings[start].g) * 100) / 100 : initialGrams),
   );
   const [meal, setMeal] = useState<Meal>(initialMeal);
 
   const value = Number(amount.replace(",", "."));
-  const grams = unit === "serving" && serving ? value * serving : value;
+  const serving = unit >= 0 ? servings[unit] : null;
+  const grams = serving ? value * serving.g : value;
   const valid = Number.isFinite(grams) && grams >= 0.1 && grams <= 5000;
   const macros = macrosFor(food, valid ? grams : 0);
 
-  const switchUnit = (next: "g" | "serving") => {
-    if (next === unit || !serving) return;
-    // Keep the same quantity of food when flipping units.
+  const switchUnit = (next: number) => {
+    if (next === unit) return;
+    // Keep the same quantity of food when changing units.
     if (valid) {
-      const converted = next === "g" ? grams : grams / serving;
-      setAmount(String(Math.round(converted * 10) / 10));
+      const converted = next >= 0 ? grams / servings[next].g : grams;
+      setAmount(String(Math.round(converted * 100) / 100));
     }
     setUnit(next);
   };
 
+  const units = [
+    ...servings.map((s, i) => ({ index: i, label: s.label })),
+    { index: -1, label: "grams" },
+  ];
+
   return (
     <form
-      className="flex flex-1 flex-col px-4 pt-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+      className="flex flex-1 flex-col px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)]"
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid && !pending) onSubmit(Math.round(grams * 10) / 10, meal);
+        if (valid && !pending) onSubmit(Math.round(grams * 10) / 10, meal, serving);
       }}
     >
-      <h2 className="text-lg leading-tight font-bold tracking-tight">{food.name}</h2>
-      {food.brand && <p className="text-sm text-muted-foreground">{food.brand}</p>}
+      <div className="flex items-start gap-1">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to search"
+            className="-ml-2 grid size-9 shrink-0 place-items-center rounded-full hover:bg-secondary"
+          >
+            <ChevronLeft className="size-6" strokeWidth={1.75} aria-hidden />
+          </button>
+        )}
+        <div className="min-w-0 pt-1">
+          <h2 className="text-lg leading-tight font-bold tracking-tight">{food.name}</h2>
+          {food.brand && <p className="text-sm text-muted-foreground">{food.brand}</p>}
+        </div>
+      </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-4 flex items-center gap-3">
         <label htmlFor="amount" className="sr-only">
           Amount
         </label>
@@ -82,42 +127,49 @@ export function AmountForm({
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           aria-invalid={!valid}
-          className="h-12 w-28 rounded-xl bg-secondary text-center text-xl font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-12 w-24 shrink-0 rounded-xl bg-secondary text-center text-xl font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        {serving ? (
-          <div role="group" aria-label="Unit" className="flex flex-1 rounded-xl bg-secondary p-1">
-            {(["serving", "g"] as const).map((u) => (
-              <button
-                key={u}
-                type="button"
-                aria-pressed={unit === u}
-                onClick={() => switchUnit(u)}
-                className={cn(
-                  "h-10 flex-1 truncate rounded-lg px-2 text-sm",
-                  unit === u
-                    ? "bg-raised font-semibold shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
-                    : "text-muted-foreground",
-                )}
-              >
-                {u === "g" ? "grams" : (food.serving_label ?? `${fmt.format(serving)} g serving`)}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <span className="text-muted-foreground">grams</span>
-        )}
+        <span className="min-w-0 truncate text-muted-foreground">
+          {serving ? `× ${serving.label}` : "grams"}
+          {serving && valid && <span className="tabular-nums"> · {fmt.format(grams)} g</span>}
+        </span>
       </div>
 
+      {units.length > 1 && (
+        <div
+          role="group"
+          aria-label="Measure in"
+          className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1"
+        >
+          {units.map(({ index, label }) => (
+            <button
+              key={index}
+              type="button"
+              aria-pressed={unit === index}
+              onClick={() => switchUnit(index)}
+              className={cn(
+                "h-9 shrink-0 rounded-full px-3.5 text-sm transition-colors duration-200",
+                unit === index
+                  ? "bg-primary font-semibold text-primary-foreground"
+                  : "bg-secondary",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <dl className="mt-4 grid grid-cols-4 rounded-2xl border py-3 text-center">
-        {[
-          { label: "kcal", value: Math.round(macros.kcal) },
-          { label: "protein", value: macros.protein },
-          { label: "carbs", value: macros.carbs },
-          { label: "fat", value: macros.fat },
-        ].map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-lg font-bold tabular-nums">{fmt.format(value)}</dd>
+        {PREVIEW.map(({ key, label, dot }) => (
+          <div key={key} className="flex flex-col-reverse">
+            <dt className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+              <span aria-hidden className={`size-1.5 rounded-full ${dot}`} />
+              {label}
+            </dt>
+            <dd className="text-lg font-bold tabular-nums">
+              {fmt.format(key === "kcal" ? Math.round(macros.kcal) : macros[key])}
+            </dd>
           </div>
         ))}
       </dl>
@@ -132,7 +184,7 @@ export function AmountForm({
               aria-pressed={meal === m}
               onClick={() => setMeal(m)}
               className={cn(
-                "h-9 shrink-0 rounded-full px-4 text-sm font-semibold capitalize",
+                "h-9 shrink-0 rounded-full px-4 text-sm font-semibold capitalize transition-colors duration-200",
                 meal === m ? "bg-primary text-primary-foreground" : "bg-secondary",
               )}
             >
