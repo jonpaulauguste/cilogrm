@@ -118,6 +118,19 @@ Never pure `#000` or `#FFF`. Pure extremes cause harsh contrast and OLED "halati
 
 **The Foreground Ramp Rule.** Intensity scales (the heatmap) and loading skeletons are opacity steps of the foreground: 8% for empty or placeholder, then 25%, 50%, 75% and 100%. They invert correctly in dark mode with no extra tokens.
 
+### Macro data colours (the one deliberate exception)
+
+Nutrition needs four quantities told apart at a glance, which value and weight alone can't do in a ring and three bars. Each macro gets one hue, used **only** to encode that macro's data: ring and bar fills, and the small legend dot beside its label. Never for buttons, links, backgrounds, icons or text. Numbers stay ink.
+
+| Token             | Light     | Dark      | Meaning  |
+| ----------------- | --------- | --------- | -------- |
+| `--macro-kcal`    | `#d9480f` | `#ff8a4c` | Calories |
+| `--macro-protein` | `#3b5bdb` | `#7c9cff` | Protein  |
+| `--macro-carbs`   | `#0c8599` | `#3bc9db` | Carbs    |
+| `--macro-fat`     | `#9c36b5` | `#da77f2` | Fat      |
+
+All are ≥4:1 against background and card in both themes (WCAG non-text contrast needs 3:1). Hue is never the only cue: every coloured mark sits next to its label. Red is avoided so these never read as `destructive`.
+
 ## Typography
 
 Geist (self-hosted via `next/font`) is the only family. Geist Mono is loaded but reserved for code or measurement, never decoration.
@@ -222,7 +235,7 @@ iOS home-screen launches show the dumbbell mark (26% of the short side) centred 
 ### Don't:
 
 - Don't use gradients anywhere, including gradient text or tinted fades.
-- Don't introduce a hue (no lime, blue or brand accent); `destructive` is for errors only.
+- Don't introduce a hue (no lime, blue or brand accent); `destructive` is for errors only. The one exception is the four macro data colours below, and only for nutrition data.
 - Don't use glass anywhere except the tab bar.
 - Don't put a kicker or eyebrow label above a heading.
 - Don't show fabricated activity, users or numbers. Use the empty state.

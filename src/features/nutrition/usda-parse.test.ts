@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseUsdaFood, parseUsdaSearch, tidyCase } from "./usda-parse";
+import { parseUsdaFood, parseUsdaSearch, servingRank, tidyCase } from "./usda-parse";
 
 // Trimmed from real FoodData Central /foods/search responses.
 const chobani = {
@@ -63,6 +63,7 @@ describe("parseUsdaFood", () => {
       fat_100: 0,
       serving_g: 150,
       serving_label: "1 container",
+      servings: [{ label: "1 container", g: 150 }],
     });
   });
 
@@ -74,12 +75,42 @@ describe("parseUsdaFood", () => {
     });
   });
 
-  it("uses the first household measure for survey foods", () => {
+  it("prefers natural units over ounces for survey foods", () => {
     expect(parseUsdaFood(survey)).toMatchObject({
       kcal_100: 144,
-      serving_g: 28.4,
-      serving_label: "1 oz, cooked",
+      serving_g: 85,
+      serving_label: "1 large or thick slice",
+      servings: [
+        { label: "1 large or thick slice", g: 85 },
+        { label: "1 oz, cooked", g: 28.4 },
+      ],
     });
+  });
+
+  it("offers every household serving, natural units first", () => {
+    const egg = {
+      fdcId: 1,
+      description: "Egg, whole, fried",
+      dataType: "Survey (FNDDS)",
+      foodMeasures: [
+        { disseminationText: "1 cup", gramWeight: 243 },
+        { disseminationText: "Quantity not specified", gramWeight: 46 },
+        { disseminationText: "1 large", gramWeight: 46 },
+        { disseminationText: "1 medium", gramWeight: 40 },
+        { disseminationText: "1 large", gramWeight: 46 },
+      ],
+      foodNutrients: [
+        { nutrientNumber: "203", unitName: "G", value: 13.6 },
+        { nutrientNumber: "204", unitName: "G", value: 14.8 },
+        { nutrientNumber: "205", unitName: "G", value: 0.9 },
+        { nutrientNumber: "208", unitName: "KCAL", value: 196 },
+      ],
+    };
+    expect(parseUsdaFood(egg)?.servings).toEqual([
+      { label: "1 large", g: 46 },
+      { label: "1 medium", g: 40 },
+      { label: "1 cup", g: 243 },
+    ]);
   });
 
   it("ignores energy reported in kJ", () => {
@@ -126,5 +157,16 @@ describe("tidyCase", () => {
   it("sentence-cases shouty text and leaves mixed case alone", () => {
     expect(tidyCase("GREEK  YOGURT")).toBe("Greek yogurt");
     expect(tidyCase("Chicken breast, sliced")).toBe("Chicken breast, sliced");
+  });
+});
+
+describe("servingRank", () => {
+  it("ranks natural units, then other single units, then measuring units", () => {
+    expect(servingRank("1 large")).toBe(0);
+    expect(servingRank("1 slice")).toBe(0);
+    expect(servingRank("1 sandwich")).toBe(1);
+    expect(servingRank("1 cup")).toBe(2);
+    expect(servingRank("1 oz, cooked")).toBe(2);
+    expect(servingRank("2 tbsp")).toBe(2);
   });
 });

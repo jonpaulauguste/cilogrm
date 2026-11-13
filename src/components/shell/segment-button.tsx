@@ -33,11 +33,10 @@ export function SegmentButton({ name, value, label, selected, icon }: SegmentBut
       aria-busy={submittingThis || undefined}
       disabled={pending}
       className={cn(
-        "flex flex-col items-center justify-center gap-1 rounded-xl text-sm transition-[background-color,color,box-shadow] duration-200",
+        // Transparent: the sliding <SegmentThumb> paints the selected pill.
+        "relative z-10 flex flex-col items-center justify-center gap-1 rounded-xl text-sm transition-colors duration-200",
         icon ? "h-16" : "h-11",
-        looksSelected
-          ? "bg-raised font-semibold shadow-[0_1px_3px_rgb(0_0_0/0.12)]"
-          : "text-muted-foreground hover:text-foreground",
+        looksSelected ? "font-semibold" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {submittingThis ? <Spinner className="size-5" label="Saving" /> : icon}

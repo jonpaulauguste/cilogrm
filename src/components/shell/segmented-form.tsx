@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 
 import { SegmentButton } from "./segment-button";
+import { SegmentThumb } from "./segment-thumb";
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -35,10 +36,11 @@ export function SegmentedForm<T extends string>({
       action={action}
       aria-label={label}
       className={cn(
-        "grid gap-1 rounded-2xl bg-secondary p-1",
+        "relative grid gap-1 rounded-2xl bg-secondary p-1",
         options.length === 2 ? "grid-cols-2" : "grid-cols-3",
       )}
     >
+      <SegmentThumb name={name} values={options.map((o) => o.value)} current={current} />
       {options.map(({ value, label: optionLabel, icon: Icon }) => {
         const selected = value === current;
         return (

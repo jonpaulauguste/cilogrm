@@ -8,6 +8,12 @@ export type Meal = (typeof MEALS)[number];
 
 export type FoodSource = "usda" | "off" | "custom";
 
+/** A way to measure a food, e.g. { label: "1 large", g: 50 }. */
+export interface Serving {
+  label: string;
+  g: number;
+}
+
 /** A food you can log: a search result, a recent food or a custom food. */
 export interface Food {
   source: FoodSource;
@@ -23,6 +29,11 @@ export interface Food {
   /** A natural portion, if the source has one ("1 container" = 150 g). */
   serving_g: number | null;
   serving_label: string | null;
+  /**
+   * Every known serving, natural units first (search results only). Not
+   * stored: a log entry keeps the one serving it was measured in.
+   */
+  servings?: Serving[];
 }
 
 export interface RecentFood extends Food {

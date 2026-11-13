@@ -1,4 +1,4 @@
-import { ChevronLeft, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -76,6 +76,18 @@ export default async function SettingsPage() {
       </Section>
 
       <Section id="nutrition" title="Daily targets">
+        <Link
+          href="/settings/targets"
+          className="mb-3 flex items-center justify-between rounded-2xl border p-4 transition-colors hover:bg-secondary"
+        >
+          <span>
+            <span className="block font-semibold">Calculate from your stats</span>
+            <span className="block text-xs text-muted-foreground">
+              Maintenance calories and cut / bulk targets
+            </span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </Link>
         <TargetsForm targets={profile} />
       </Section>
 

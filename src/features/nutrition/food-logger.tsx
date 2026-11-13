@@ -33,6 +33,7 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "search" });
   const [meal, setMeal] = useState<Meal>("breakfast");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [copying, startCopying] = useTransition();
@@ -42,6 +43,7 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
     // The drawer hides the page from assistive tech; release focus first.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     if (forMeal) setMeal(forMeal);
+    if (next.kind === "search") setQuery("");
     setError(null);
     setView(next);
     setOpen(true);
@@ -156,6 +158,8 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
             <FoodSearch
               recents={recents}
               customFoods={customFoods}
+              query={query}
+              onQueryChange={setQuery}
               onPick={(food, grams) => {
                 setError(null);
                 setView({ kind: "add", food, grams: grams ?? food.serving_g ?? 100 });
@@ -167,6 +171,7 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
           {view.kind === "create" && (
             <CustomFoodForm
               initialName={view.name}
+              onBack={() => setView({ kind: "search" })}
               onCreated={(food) => setView({ kind: "add", food, grams: food.serving_g ?? 100 })}
             />
           )}
@@ -180,8 +185,23 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
               submitLabel="Add"
               pending={pending}
               error={error}
-              onSubmit={(quantity_g, chosenMeal) =>
-                run(() => logFood({ date, meal: chosenMeal, quantity_g, food: view.food }))
+              onBack={() => {
+                setError(null);
+                setView({ kind: "search" });
+              }}
+              onSubmit={(quantity_g, chosenMeal, serving) =>
+                run(() =>
+                  logFood({
+                    date,
+                    meal: chosenMeal,
+                    quantity_g,
+                    // Remember the serving it was measured in, so Recent
+                    // offers "2 × 1 large" next time rather than "100 g".
+                    food: serving
+                      ? { ...view.food, serving_g: serving.g, serving_label: serving.label }
+                      : view.food,
+                  }),
+                )
               }
             />
           )}

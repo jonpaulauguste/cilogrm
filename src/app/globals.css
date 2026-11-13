@@ -43,6 +43,10 @@
   --color-raised: var(--raised);
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
+  --color-macro-kcal: var(--macro-kcal);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
   /* Fast start, long settle: how native tab bars move. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Overshoots slightly, then settles: a tactile "pop". */
@@ -82,7 +86,8 @@
 /*
  * Strict black & white: every token is a neutral (chroma 0). State is carried
  * by value, weight and form, never hue. The single exception is
- * --destructive, reserved for errors and irreversible actions.
+ * --destructive, reserved for errors and irreversible actions, and the four
+ * --macro-* data colours, used only to encode nutrition data (DESIGN.md).
  *
  * Each token is written once as light-dark(<light>, <dark>); `color-scheme`
  * (set below from the OS or the forced class) picks the side.
@@ -114,6 +119,12 @@
   --raised: light-dark(#ffffff, #333333);
   --glass: light-dark(rgb(250 250 250 / 75%), rgb(30 30 30 / 65%));
   --glass-border: light-dark(rgb(17 17 17 / 8%), rgb(255 255 255 / 10%));
+  /* Nutrition data only (rings, bars, legend dots), never UI chrome or text.
+     Each is >= 4:1 against background and card in both themes. */
+  --macro-kcal: light-dark(#d9480f, #ff8a4c);
+  --macro-protein: light-dark(#3b5bdb, #7c9cff);
+  --macro-carbs: light-dark(#0c8599, #3bc9db);
+  --macro-fat: light-dark(#9c36b5, #da77f2);
   --radius: 0.75rem;
 }
 

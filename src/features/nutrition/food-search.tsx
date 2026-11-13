@@ -87,13 +87,17 @@ export function FoodSearch({
   customFoods,
   onPick,
   onCreate,
+  query,
+  onQueryChange,
 }: {
   recents: RecentFood[];
   customFoods: Food[];
   onPick: (food: Food, grams?: number) => void;
   onCreate: (name: string) => void;
+  /** Owned by the parent so it survives going to a food and back. */
+  query: string;
+  onQueryChange: (query: string) => void;
 }) {
-  const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"recent" | "mine">(recents.length > 0 ? "recent" : "mine");
   const usda = useUsdaSearch(query);
   const q = query.trim();
@@ -151,7 +155,7 @@ export function FoodSearch({
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Search foods"
           aria-label="Search foods"
           enterKeyHint="search"
