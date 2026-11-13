@@ -11,7 +11,8 @@ const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 
 /**
  * A finished workout as a feed post: who, when, the headline stats, and each
- * exercise's best set. Summary only, by design (docs/adr/0003).
+ * exercise's best set. Summary only, by design (docs/adr/0003). Each post is
+ * its own bordered card so consecutive posts are easy to tell apart.
  */
 export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
   const volume = toDisplayWeight(post.volume_kg, unit) ?? 0;
@@ -22,7 +23,7 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
   ];
 
   return (
-    <article className="border-b px-4 py-4 last:border-b-0">
+    <article className="mx-4 mb-3 rounded-2xl border bg-card p-4">
       <header className="flex items-center gap-3">
         <Link href={`/u/${post.username}`} className="flex min-w-0 items-center gap-3">
           <Avatar name={post.username} />
@@ -46,7 +47,7 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
         ))}
       </dl>
 
-      <ul className="mt-3 divide-y rounded-2xl border bg-card">
+      <ul className="mt-3 divide-y border-y">
         {post.exercises.map((exercise, i) => {
           const weight = toDisplayWeight(exercise.best_weight_kg, unit);
           const best =
@@ -54,7 +55,7 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
               ? `${number.format(weight)} ${unit} × ${exercise.best_reps ?? 0}`
               : `${exercise.best_reps ?? 0} reps`;
           return (
-            <li key={i} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+            <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="min-w-0 truncate">
                 <span className="font-medium">{exercise.name}</span>
                 <span className="text-muted-foreground">

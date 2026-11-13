@@ -2,6 +2,7 @@ import { ChevronRight, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { TopBar } from "@/components/shell/top-bar";
 import { currentStreak } from "@/features/consistency/streak";
@@ -29,8 +30,8 @@ export default async function HomePage() {
   ];
   const profileCounts = [
     { value: workouts, label: "workouts" },
-    { value: me?.followers ?? 0, label: "followers" },
-    { value: me?.following ?? 0, label: "following" },
+    { value: me?.followers ?? 0, label: "followers", href: `/u/${profile.username}/followers` },
+    { value: me?.following ?? 0, label: "following", href: `/u/${profile.username}/following` },
   ];
 
   return (
@@ -83,7 +84,7 @@ export default async function HomePage() {
         </section>
 
         {posts.length > 0 ? (
-          <section aria-label="Feed" className="mt-2">
+          <section aria-label="Feed" className="mt-4">
             {posts.map((post) => (
               <WorkoutPost key={post.workout_id} post={post} unit={profile.unit_pref} />
             ))}
@@ -118,14 +119,7 @@ export default async function HomePage() {
         {profile.display_name && (
           <p className="text-sm text-muted-foreground">{profile.display_name}</p>
         )}
-        <dl className="mt-4 grid grid-cols-3">
-          {profileCounts.map(({ value, label }) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-bold">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ProfileCounts counts={profileCounts} size="md" className="mt-4" />
         <Link
           href="/profile"
           className="mt-5 block rounded-xl bg-secondary py-2.5 text-sm font-semibold transition-colors hover:bg-accent"
