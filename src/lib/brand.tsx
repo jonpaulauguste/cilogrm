@@ -2,12 +2,16 @@ import { ImageResponse } from "next/og";
 
 /** Single source of truth for app identity, shared by metadata, manifest and icons. */
 export const brand = {
-  name: "Gym Tracker",
-  shortName: "Gym",
-  description: "Track workouts, consistency and macros with your friends.",
-  /** Matches the dark `--background` token so the status bar blends in. */
-  backgroundColor: "#0a0a0a",
-  accentColor: "#b8f04a",
+  /** A play on "kilogram". Always lowercase, like a unit. */
+  name: "cilogrm",
+  shortName: "cilogrm",
+  description: "Lift, eat, log. With friends.",
+  /** Match the `--background` tokens so browser chrome blends in. */
+  lightBackground: "#ffffff",
+  darkBackground: "#000000",
+  /** The icon is a white glyph on black in both themes. */
+  backgroundColor: "#000000",
+  accentColor: "#ffffff",
 } as const;
 
 interface AppIconOptions {

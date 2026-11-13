@@ -47,3 +47,6 @@ supabase/.temp
 
 # local tooling artifacts
 .playwright-mcp/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/*.local.json
