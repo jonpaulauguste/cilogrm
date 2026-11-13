@@ -1,0 +1,2 @@
+-- Local development seed data. Runs after migrations on `supabase db reset`.
+-- Intentionally empty for now; the exercise catalog arrives in Phase 2.

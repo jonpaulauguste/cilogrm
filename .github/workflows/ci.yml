@@ -36,3 +36,31 @@ jobs:
       - run: pnpm test
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm build
+
+  database:
+    name: Database migrations + RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Only Postgres is needed: applies every migration to a throwaway database.
+      - run: pnpm exec supabase db start
+
+      # pgTAP: proves each RLS rule from the attacker's point of view.
+      - run: pnpm exec supabase test db
+
+      # Fail if the committed TypeScript types drift from the schema.
+      - name: Check generated types are current
+        run: |
+          pnpm exec supabase gen types typescript --local > /tmp/database.ts
+          diff -u src/types/database.ts /tmp/database.ts

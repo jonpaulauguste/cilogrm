@@ -1,14 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { safeNextPath } from "@/lib/auth/redirect";
 import { buildCsp, generateNonce } from "@/lib/security/csp";
+import { updateSession } from "@/lib/supabase/proxy";
+
+/** Routes a signed-out visitor may open. Everything else requires a session. */
+const PUBLIC_PATHS = ["/login", "/auth/", "/invite/"];
+
+function isPublic(pathname: string): boolean {
+  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
+}
 
 /**
- * Runs before every page render (Next 16 renamed `middleware` to `proxy`).
- *
- * Phase 0: attach a per-request CSP nonce.
- * Phase 1: will also refresh the Supabase auth session cookie here.
+ * Runs before every page render (Next 16 renamed `middleware` to `proxy`):
+ *  1. attaches a fresh CSP nonce (docs/adr/0001-nonce-based-csp.md);
+ *  2. refreshes the Supabase session cookie;
+ *  3. sends signed-out visitors to /login (membership is checked later, in the
+ *     data access layer, because it needs a database read).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = generateNonce();
   const csp = buildCsp({
     nonce,
@@ -16,22 +26,39 @@ export function proxy(request: NextRequest) {
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
   });
 
-  // Next.js reads the nonce from the *request* CSP header during rendering and
-  // stamps it onto its own <script> tags automatically.
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("Content-Security-Policy", csp);
+  // Next.js reads the nonce from the *request* CSP header during rendering.
+  const buildRequestHeaders = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-nonce", nonce);
+    headers.set("Content-Security-Policy", csp);
+    return headers;
+  };
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
-  response.headers.set("Content-Security-Policy", csp);
-  return response;
+  const { response, userId } = await updateSession(request, buildRequestHeaders);
+  const { pathname, search } = request.nextUrl;
+
+  let result: NextResponse = response;
+  if (!userId && !isPublic(pathname)) {
+    const login = new URL("/login", request.url);
+    if (pathname !== "/") login.searchParams.set("next", safeNextPath(pathname + search));
+    result = NextResponse.redirect(login);
+  } else if (userId && pathname === "/login") {
+    result = NextResponse.redirect(new URL("/", request.url));
+  }
+
+  // A redirect must still carry any refreshed (or cleared) session cookies.
+  if (result !== response) {
+    for (const cookie of response.cookies.getAll()) result.cookies.set(cookie);
+  }
+  result.headers.set("Content-Security-Policy", csp);
+  return result;
 }
 
 export const config = {
   matcher: [
     {
       // Skip API routes, static assets, and generated metadata files: they
-      // don't render HTML, so they don't need a nonce.
+      // don't render HTML or need a session.
       source:
         "/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|icons/|manifest.webmanifest).*)",
       missing: [

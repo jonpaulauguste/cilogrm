@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { clientEnv } from "@/lib/env/client";
+import type { Database } from "@/types/database";
 
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
@@ -19,7 +20,7 @@ export async function createClient() {
   const cookieStore = await cookies();
   const env = clientEnv();
 
-  return createServerClient(
+  return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
@@ -34,7 +35,7 @@ export async function createClient() {
             }
           } catch {
             // Server Components can't set cookies. That's fine as long as the
-            // proxy refreshes the session on every request (wired up in Phase 1).
+            // proxy refreshes the session on every request (src/lib/supabase/proxy.ts).
           }
         },
       },

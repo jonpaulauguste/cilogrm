@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
 import { TopBar } from "@/components/shell/top-bar";
+import { requireMember } from "@/lib/auth/dal";
 import { brand } from "@/lib/brand";
 
 // Real values arrive with auth + workouts (Phases 1–3). Zeroes, never fake data.
@@ -18,7 +19,9 @@ const profileCounts = [
   { value: 0, label: "following" },
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const profile = await requireMember();
+
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-10">
       <div className="min-w-0">
@@ -77,7 +80,10 @@ export default function HomePage() {
         <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary">
           <UserRound className="size-10 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         </span>
-        <p className="mt-3 font-semibold">you</p>
+        <p className="mt-3 font-semibold">{profile.username}</p>
+        {profile.display_name && (
+          <p className="text-sm text-muted-foreground">{profile.display_name}</p>
+        )}
         <dl className="mt-4 grid grid-cols-3">
           {profileCounts.map(({ value, label }) => (
             <div key={label} className="flex flex-col-reverse">
