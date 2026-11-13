@@ -1,0 +1,55 @@
+/**
+ * Shared nutrition types (client + server). Macros are always per 100 g; a
+ * logged entry multiplies them by its quantity (docs/adr/0004).
+ */
+
+export const MEALS = ["breakfast", "lunch", "dinner", "snack"] as const;
+export type Meal = (typeof MEALS)[number];
+
+export type FoodSource = "usda" | "off" | "custom";
+
+/** A food you can log: a search result, a recent food or a custom food. */
+export interface Food {
+  source: FoodSource;
+  /** USDA fdcId / barcode; null for custom foods. */
+  external_id: string | null;
+  custom_food_id: string | null;
+  name: string;
+  brand: string | null;
+  kcal_100: number;
+  protein_100: number;
+  carbs_100: number;
+  fat_100: number;
+  /** A natural portion, if the source has one ("1 container" = 150 g). */
+  serving_g: number | null;
+  serving_label: string | null;
+}
+
+export interface RecentFood extends Food {
+  last_quantity_g: number;
+  times: number;
+}
+
+export interface FoodLogEntry extends Food {
+  id: string;
+  meal: Meal;
+  quantity_g: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}
+
+export interface MacroTotals {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface MacroTargets {
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}

@@ -11,6 +11,7 @@ import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
 import { setTheme, setUnits } from "./actions";
 import { InviteCard } from "./invite-card";
+import { TargetsForm } from "./targets-form";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -72,6 +73,10 @@ export default async function SettingsPage() {
           options={units}
           current={profile.unit_pref}
         />
+      </Section>
+
+      <Section id="nutrition" title="Daily targets">
+        <TargetsForm targets={profile} />
       </Section>
 
       <Section id="invite" title="Invite friends">

@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "exercises": {
+            "custom_foods": {
+                  Row: {
+                    "brand": string | null,"carbs_100": number,"created_at": string,"fat_100": number,"id": string,"kcal_100": number,"name": string,"protein_100": number,"serving_g": number | null,"serving_label": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand"?: string | null,"carbs_100": number,"created_at"?: string,"fat_100": number,"id"?: string,"kcal_100": number,"name": string,"protein_100": number,"serving_g"?: number | null,"serving_label"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "brand"?: string | null,"carbs_100"?: number,"created_at"?: string,"fat_100"?: number,"id"?: string,"kcal_100"?: number,"name"?: string,"protein_100"?: number,"serving_g"?: number | null,"serving_label"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "custom_foods_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"exercises": {
                   Row: {
                     "created_at": string,"id": string,"kind": Database["public"]['Enums']["exercise_kind"],"muscle_group": string,"name": string,"owner_id": string | null
                   }
@@ -64,6 +84,32 @@ isOneToOne: false
     },{
       foreignKeyName: "follows_follower_id_fkey"
       columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"food_logs": {
+                  Row: {
+                    "brand": string | null,"carbs_100": number,"carbs_g": number | null,"created_at": string,"custom_food_id": string | null,"external_id": string | null,"fat_100": number,"fat_g": number | null,"id": string,"kcal": number | null,"kcal_100": number,"logged_on": string,"meal": Database["public"]['Enums']["meal"],"name": string,"protein_100": number,"protein_g": number | null,"quantity_g": number,"serving_g": number | null,"serving_label": string | null,"source": Database["public"]['Enums']["food_source"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand"?: string | null,"carbs_100": number,"carbs_g"?: never,"created_at"?: string,"custom_food_id"?: string | null,"external_id"?: string | null,"fat_100": number,"fat_g"?: never,"id"?: string,"kcal"?: never,"kcal_100": number,"logged_on": string,"meal": Database["public"]['Enums']["meal"],"name": string,"protein_100": number,"protein_g"?: never,"quantity_g": number,"serving_g"?: number | null,"serving_label"?: string | null,"source": Database["public"]['Enums']["food_source"],"user_id"?: string
+                  }
+                  Update: {
+                    "brand"?: string | null,"carbs_100"?: number,"carbs_g"?: never,"created_at"?: string,"custom_food_id"?: string | null,"external_id"?: string | null,"fat_100"?: number,"fat_g"?: never,"id"?: string,"kcal"?: never,"kcal_100"?: number,"logged_on"?: string,"meal"?: Database["public"]['Enums']["meal"],"name"?: string,"protein_100"?: number,"protein_g"?: never,"quantity_g"?: number,"serving_g"?: number | null,"serving_label"?: string | null,"source"?: Database["public"]['Enums']["food_source"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "food_logs_custom_food_id_fkey"
+      columns: ["custom_food_id"]
+isOneToOne: false
+      referencedRelation: "custom_foods"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "food_logs_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -249,6 +295,9 @@ isOneToOne: false
               "day": string,"sets": number
             }[]
                            },
+"copy_food_day":
+{ Args: { "p_from": string,"p_to": string }; Returns: number
+                           },
 "create_invite":
 { Args: { "p_max_uses"?: number }; Returns: string
                            },
@@ -270,6 +319,11 @@ isOneToOne: false
               "exercise_id": string,"reps": number,"set_number": number,"weight_kg": number
             }[]
                            },
+"recent_foods":
+{ Args: { "p_limit"?: number }; Returns: {
+              "brand": string,"carbs_100": number,"custom_food_id": string,"external_id": string,"fat_100": number,"kcal_100": number,"last_logged": string,"last_quantity_g": number,"name": string,"protein_100": number,"serving_g": number,"serving_label": string,"source": Database["public"]['Enums']["food_source"],"times": number
+            }[]
+                           },
 "redeem_invite":
 { Args: { "p_code": string,"p_display_name"?: string,"p_timezone"?: string,"p_username": string }; Returns: undefined
                            },
@@ -286,7 +340,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","weight_unit": "kg"|"lb"
+            "exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","food_source": "usda"|"off"|"custom","meal": "breakfast"|"lunch"|"dinner"|"snack","weight_unit": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -406,7 +460,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"weight_unit": ["kg", "lb"]
+            "exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"food_source": ["usda", "off", "custom"],"meal": ["breakfast", "lunch", "dinner", "snack"],"weight_unit": ["kg", "lb"]
           }
         }
 } as const
