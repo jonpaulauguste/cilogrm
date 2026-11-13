@@ -1,14 +1,8 @@
+import "server-only";
+
 import { ImageResponse } from "next/og";
 
-/** Single source of truth for app identity, shared by metadata, manifest and icons. */
-export const brand = {
-  name: "Gym Tracker",
-  shortName: "Gym",
-  description: "Track workouts, consistency and macros with your friends.",
-  /** Matches the dark `--background` token so the status bar blends in. */
-  backgroundColor: "#0a0a0a",
-  accentColor: "#b8f04a",
-} as const;
+import { brand } from "./brand";
 
 interface AppIconOptions {
   size: number;

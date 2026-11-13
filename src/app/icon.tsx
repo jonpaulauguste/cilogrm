@@ -1,4 +1,4 @@
-import { renderAppIcon } from "@/lib/brand";
+import { renderAppIcon } from "@/lib/app-icon";
 
 // Browser tab favicon.
 export const size = { width: 64, height: 64 };

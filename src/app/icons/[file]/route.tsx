@@ -1,4 +1,4 @@
-import { renderAppIcon } from "@/lib/brand";
+import { renderAppIcon } from "@/lib/app-icon";
 
 /** PNG icons referenced by the web app manifest, generated once at build time. */
 const ICONS = {

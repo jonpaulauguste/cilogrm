@@ -1,6 +1,6 @@
-# Gym Tracker
+# cilogrm
 
-A home-screen web app (PWA) for tracking workouts, training consistency and nutrition with friends. It is built to run entirely on free tiers.
+A play on "kilogram": a home-screen web app (PWA) for tracking workouts, training consistency and nutrition with friends. It is built to run entirely on free tiers.
 
 > **Status:** Phase 0 (foundation). See the [roadmap](#roadmap).
 
