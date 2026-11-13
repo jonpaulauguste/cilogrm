@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
   // shells can't carry a per-request CSP nonce. Every page here is
   // user-specific anyway. See docs/adr/0001-nonce-based-csp.md.
   poweredByHeader: false,
+  experimental: {
+    // Keep visited screens in the client router cache for 30s, so switching
+    // back to a tab is instant (no skeleton). Mutations call revalidatePath()
+    // and pull-to-refresh calls router.refresh(), both of which bypass it, so
+    // you never see your own stale data. Next 15+ defaults this to 0.
+    staleTimes: { dynamic: 30 },
+  },
   reactStrictMode: true,
   turbopack: {
     rules: {

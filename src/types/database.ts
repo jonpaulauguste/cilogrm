@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "invites": {
+            "exercises": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["exercise_kind"],"muscle_group": string,"name": string,"owner_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["exercise_kind"],"muscle_group"?: string,"name": string,"owner_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["exercise_kind"],"muscle_group"?: string,"name"?: string,"owner_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "exercises_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invites": {
                   Row: {
                     "code_hash": string,"created_at": string,"created_by": string | null,"expires_at": string,"id": string,"max_uses": number,"revoked_at": string | null,"uses": number
                   }
@@ -63,21 +83,138 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"routine_exercises": {
+                  Row: {
+                    "exercise_id": string,"id": string,"position": number,"routine_id": string,"target_reps": number,"target_sets": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "exercise_id": string,"id"?: string,"position": number,"routine_id": string,"target_reps"?: number,"target_sets"?: number,"user_id": string
+                  }
+                  Update: {
+                    "exercise_id"?: string,"id"?: string,"position"?: number,"routine_id"?: string,"target_reps"?: number,"target_sets"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_exercises_exercise_id_fkey"
+      columns: ["exercise_id"]
+isOneToOne: false
+      referencedRelation: "exercises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_exercises_routine_id_user_id_fkey"
+      columns: ["routine_id","user_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"routines": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routines_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workout_sets": {
+                  Row: {
+                    "completed_at": string | null,"exercise_id": string,"exercise_position": number,"id": string,"reps": number | null,"set_number": number,"user_id": string,"weight_kg": number | null,"workout_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"exercise_id": string,"exercise_position": number,"id"?: string,"reps"?: number | null,"set_number": number,"user_id": string,"weight_kg"?: number | null,"workout_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"exercise_id"?: string,"exercise_position"?: number,"id"?: string,"reps"?: number | null,"set_number"?: number,"user_id"?: string,"weight_kg"?: number | null,"workout_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_sets_exercise_id_fkey"
+      columns: ["exercise_id"]
+isOneToOne: false
+      referencedRelation: "exercises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_sets_workout_id_user_id_fkey"
+      columns: ["workout_id","user_id"]
+isOneToOne: false
+      referencedRelation: "workouts"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"workouts": {
+                  Row: {
+                    "ended_at": string | null,"id": string,"name": string,"routine_id": string | null,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ended_at"?: string | null,"id"?: string,"name": string,"routine_id"?: string | null,"started_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "ended_at"?: string | null,"id"?: string,"name"?: string,"routine_id"?: string | null,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workouts_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workouts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "create_invite":
+            "activity_by_day":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "day": string,"sets": number
+            }[]
+                           },
+"create_invite":
 { Args: { "p_max_uses"?: number }; Returns: string
+                           },
+"finish_workout":
+{ Args: { "p_workout_id": string }; Returns: undefined
+                           },
+"previous_sets":
+{ Args: { "p_exercise_ids": (string)[] }; Returns: {
+              "exercise_id": string,"reps": number,"set_number": number,"weight_kg": number
+            }[]
                            },
 "redeem_invite":
 { Args: { "p_code": string,"p_display_name"?: string,"p_timezone"?: string,"p_username": string }; Returns: undefined
+                           },
+"save_routine":
+{ Args: { "p_id"?: string,"p_items": Json,"p_name": string }; Returns: string
+                           },
+"start_workout":
+{ Args: { "p_routine_id": string }; Returns: string
                            }
           }
           Enums: {
-            "weight_unit": "kg"|"lb"
+            "exercise_kind": "weight_reps"|"bodyweight_reps","weight_unit": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -197,7 +334,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "weight_unit": ["kg", "lb"]
+            "exercise_kind": ["weight_reps", "bodyweight_reps"],"weight_unit": ["kg", "lb"]
           }
         }
 } as const

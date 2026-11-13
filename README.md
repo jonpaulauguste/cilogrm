@@ -62,7 +62,8 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Phase 0:** foundation (tooling, CI, security headers, PWA shell)
 - [x] **Phase 1:** Google sign-in, invite-only membership, profiles, RLS + tests
 - [x] **Polish:** loading skeletons, pull-to-refresh, launch screen, nav motion, light/dark/system theme
-- [ ] **Phase 2:** routines (your split) and workout logging with offline support
+- [x] **Phase 2:** routines (your split), prefilled workout logging, rest timer, real stats
+- [ ] **Phase 2b:** offline set logging (queue + sync)
 - [ ] **Phase 3:** consistency heatmap and streaks
 - [ ] **Phase 4:** nutrition: search, barcode scanning, daily macros
 - [ ] **Phase 5:** progress charts and PR detection

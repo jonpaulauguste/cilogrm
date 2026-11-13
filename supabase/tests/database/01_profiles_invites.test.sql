@@ -38,8 +38,10 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p
    join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prokind = 'f' and p.proname not in ('rls_auto_enable')),
-  array['create_invite', 'redeem_invite'],
-  'only create_invite and redeem_invite are callable via /rest/v1/rpc');
+  -- Deliberate allowlist: a new public RPC must be added here on purpose.
+  array['activity_by_day', 'create_invite', 'finish_workout', 'previous_sets', 'redeem_invite',
+        'save_routine', 'start_workout'],
+  'only the intended functions are callable via /rest/v1/rpc');
 
 -- ---------------------------------------------------------------------------
 -- Anonymous visitors

@@ -1,26 +1,33 @@
-import { Plus, UserRound, Users } from "lucide-react";
+import { ChevronRight, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
 import { TopBar } from "@/components/shell/top-bar";
+import { currentStreak } from "@/features/consistency/streak";
+import { getActiveWorkout, getActivity, getWorkoutCount } from "@/features/workouts/queries";
 import { requireMember } from "@/lib/auth/dal";
+import { addDays, todayIn } from "@/lib/dates";
 import { brand } from "@/lib/brand";
-
-// Real values arrive with auth + workouts (Phases 1–3). Zeroes, never fake data.
-const today = [
-  { value: 0, label: "streak" },
-  { value: 0, label: "kcal" },
-  { value: 0, label: "sets" },
-] as const;
-
-const profileCounts = [
-  { value: 0, label: "workouts" },
-  { value: 0, label: "followers" },
-  { value: 0, label: "following" },
-] as const;
 
 export default async function HomePage() {
   const profile = await requireMember();
+  const todayIso = todayIn(profile.timezone);
+  const [activity, workouts, active] = await Promise.all([
+    getActivity(addDays(todayIso, -400), todayIso),
+    getWorkoutCount(),
+    getActiveWorkout(),
+  ]);
+
+  const today = [
+    { value: currentStreak(Object.keys(activity), todayIso), label: "streak" },
+    { value: 0, label: "kcal" }, // Phase 4: nutrition
+    { value: activity[todayIso] ?? 0, label: "sets" },
+  ];
+  const profileCounts = [
+    { value: workouts, label: "workouts" },
+    { value: 0, label: "followers" }, // Phase 6: social
+    { value: 0, label: "following" },
+  ];
 
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-10">
@@ -30,6 +37,21 @@ export default async function HomePage() {
           <h1 className="text-[26px] font-extrabold tracking-[-0.04em]">{brand.name}</h1>
         </TopBar>
         <h1 className="hidden px-4 pb-4 text-[22px] font-bold tracking-tight lg:block">Home</h1>
+
+        {active && (
+          <Link
+            href={`/workout/${active.id}`}
+            className="mx-4 mb-4 flex items-center justify-between rounded-2xl bg-primary px-4 py-3.5 text-primary-foreground"
+          >
+            <span>
+              <span className="block text-xs opacity-70">In progress</span>
+              <span className="font-semibold">{active.name}</span>
+            </span>
+            <span className="flex items-center gap-1 text-sm font-semibold">
+              Resume <ChevronRight className="size-4" aria-hidden />
+            </span>
+          </Link>
+        )}
 
         {/* Story-style row: you first; friends join here once invited. */}
         <section aria-label="Friends" className="flex gap-4 overflow-x-auto px-4 pt-1 pb-4">
