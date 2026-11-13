@@ -38,7 +38,9 @@ A private, invite-only tracker for a friend group that combines lifting, consist
   - **Activity:** notifications
   - **Profile:** your logs, progress and heatmap
 - Data is private by default. Sharing is per-category and opt-in. Friends see summaries, not raw logs.
-- Invite-only sign-in through Google or magic link. No passwords.
+- Invite-only sign-in through **Google only** (decided 2026-11-13). Magic links wait until the project has a verified email domain. No passwords.
+- Logging is routine-based: each user sets up their split (e.g. Push, Pull, Legs) with their usual exercises. Log → Workout lists the routines and **the user always picks** (no auto-rotation). A session is prefilled from the routine and last session's weights and reps, and stays **flexible**: skip, reorder, swap or add exercises, with an option to save changes back to the routine.
+- A Settings page holds preferences, starting with Appearance (System, Light, Dark).
 - Food: barcode (Open Food Facts) and search (USDA) first. AI photo estimation comes later.
 - $0 operating cost (free tiers only). Stack: Next.js 16, Supabase, Vercel.
 - Weights are stored in kg; each user picks kg or lb for display.
