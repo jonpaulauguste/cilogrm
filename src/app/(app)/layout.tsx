@@ -1,5 +1,6 @@
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { Sidebar } from "@/components/shell/sidebar";
+import { requireMember } from "@/lib/auth/dal";
 
 /**
  * Shell for every signed-in screen.
@@ -8,10 +9,13 @@ import { Sidebar } from "@/components/shell/sidebar";
  * - Wide (xl+): pages that render an element with `data-aside` get a wider
  *   column for their right-hand panel; everything else stays focused.
  */
-export default function AppLayout({ children }: LayoutProps<"/">) {
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  // Members only: signed out → /login, not yet invited → /welcome.
+  const profile = await requireMember();
+
   return (
     <>
-      <Sidebar />
+      <Sidebar username={profile.username} />
       <div className="flex flex-1 flex-col lg:pl-60">
         {/* Bottom padding clears the floating tab bar + its offset + safe area. */}
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-[calc(max(env(safe-area-inset-bottom),1rem)+5.5rem)] lg:pt-4 lg:pb-10 xl:has-[[data-aside]]:max-w-[56rem] xl:has-[[data-aside]]:px-8">

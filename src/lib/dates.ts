@@ -13,6 +13,3 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
     day: "2-digit",
   }).format(now);
 }
-
-/** Until profiles exist (Phase 1), fall back to a fixed zone. */
-export const DEFAULT_TIME_ZONE = "America/New_York";

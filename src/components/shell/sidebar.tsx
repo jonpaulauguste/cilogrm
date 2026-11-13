@@ -17,7 +17,7 @@ const items: NavItem[] = [NAV.home, NAV.activity, NAV.profile, NAV.settings];
  * Desktop navigation (lg+): labelled left sidebar, the convention web apps
  * like Instagram and Hevy use once there is room for words.
  */
-export function Sidebar() {
+export function Sidebar({ username }: { username: string }) {
   const pathname = usePathname();
 
   return (
@@ -79,7 +79,7 @@ export function Sidebar() {
         <span className="grid size-9 place-items-center rounded-full bg-secondary">
           <UserRound className="size-5 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         </span>
-        <span className="text-sm font-semibold">you</span>
+        <span className="truncate text-sm font-semibold">{username}</span>
       </Link>
     </aside>
   );

@@ -105,7 +105,7 @@ The theme follows the operating system by default (Settings → Appearance can f
 
 ### Named Rules
 
-**The No Hue Rule.** State is carried by value, weight and form (filled vs outline, opacity steps), never colour. Red (`destructive`) is reserved for errors and irreversible actions.
+**The No Hue Rule.** State is carried by value, weight and form (filled vs outline, opacity steps), never colour. Red (`destructive`) is reserved for errors and irreversible actions. The only other colour is Google's four-colour "G" on the sign-in button, which Google's branding guidelines require; it sits on a small white disc so the button itself stays ink.
 
 **The Foreground Ramp Rule.** Intensity scales (the heatmap) are opacity steps of the foreground: secondary, then 25%, 50%, 75% and 100%. They invert correctly in dark mode with no extra tokens.
 

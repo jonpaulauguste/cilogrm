@@ -6,7 +6,8 @@ import { SettingsIcon } from "@/components/icons/nav-icons";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { Heatmap } from "@/features/consistency/heatmap";
-import { DEFAULT_TIME_ZONE, todayIn } from "@/lib/dates";
+import { requireMember } from "@/lib/auth/dal";
+import { todayIn } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -16,8 +17,10 @@ const counts = [
   { value: 0, label: "PRs" },
 ] as const;
 
-export default function ProfilePage() {
-  const today = todayIn(DEFAULT_TIME_ZONE);
+export default async function ProfilePage() {
+  const profile = await requireMember();
+  // "Today" in the member's own timezone, so late sessions land on the right square.
+  const today = todayIn(profile.timezone);
 
   return (
     <>
@@ -34,7 +37,7 @@ export default function ProfilePage() {
           </Link>
         }
       >
-        <PageTitle>you</PageTitle>
+        <PageTitle>{profile.username}</PageTitle>
       </TopBar>
 
       <section className="flex items-center gap-6 px-4 pt-2 pb-5">
@@ -50,6 +53,10 @@ export default function ProfilePage() {
           ))}
         </dl>
       </section>
+
+      {profile.display_name && (
+        <p className="-mt-2 px-4 pb-4 text-sm font-semibold">{profile.display_name}</p>
+      )}
 
       <section aria-label="Consistency" className="border-y px-4 py-4">
         <Heatmap today={today} />
