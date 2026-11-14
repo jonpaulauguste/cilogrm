@@ -16,6 +16,7 @@ One fixed-window counter table, `rate_limits (user_id, action, window_start, cou
 - `private.take_rate_limit(user, action)` increments the counter and returns what's left, or `-1` at the limit. The limits are a small table inside `private.rate_limit_rule()`.
 - Writes are limited by **triggers** on the tables themselves (`workout_comments`, `workout_likes`, `follows`), so they hold however the row arrives.
 - Server-side calls to paid or shared APIs go through `public.take_rate_limit(action)` (food search) and `public.claim_ai_meal()` (which also checks the member opted in).
+- Shared upstream quotas also get a **project-wide** counter, `private.global_rate_limits`, checked by `private.take_global_limit(action)`. `claim_ai_meal()` takes the member's allowance first, then the project's (`ai_meal_global`); if the project is out it raises `ai_budget_spent`, which rolls back the member's count. Added 2026-11-16 once it was clear a per-member cap can't protect one shared free-tier quota.
 - Per-member **quotas** (routines, custom exercises, workouts per day, custom foods, log entries per day, stored images) are plain count checks in triggers and storage policies.
 
 Upstash was removed from the environment schema: nothing uses it.

@@ -36,7 +36,7 @@ The browser is untrusted. Anything it sends is validated on the server, and ever
 | CSRF                                  | SameSite=Lax cookies; sign-out is POST with an Origin check; Server Actions check origin                                                                 | ✅ Phase 1 |
 | Over-sharing to friends               | Followers never get table access to workouts/sets; they see summaries via `SECURITY DEFINER` functions (ADR 0003)                                        | ✅ Phase 3 |
 | Unwanted followers                    | Follows need approval; status isn't client-insertable; only the followee can accept (pgTAP)                                                              | ✅ Phase 3 |
-| Abuse of paid/limited APIs            | Per-member limits counted in Postgres: AI meals 20/day, food search 90/min (ADR 0006)                                                                    | ✅         |
+| Abuse of paid/limited APIs            | Per-member limits counted in Postgres: AI meals 8/day each + 200/day project-wide, food search 90/min (ADR 0006)                                         | ✅         |
 | Write floods                          | Rate-limit triggers on comments, likes and follow requests; quotas on routines, exercises, workouts, foods, images (ADR 0006)                            | ✅         |
 | Images seen by the wrong people       | Private buckets; storage policies decide; served by a same-origin route as the caller (ADR 0007)                                                         | ✅         |
 | Location leakage in photos            | Photos are re-encoded on a canvas before upload, which drops EXIF/GPS; buckets accept JPEG only                                                          | ✅         |
