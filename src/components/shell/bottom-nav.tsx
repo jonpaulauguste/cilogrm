@@ -9,6 +9,7 @@ import { useScrollCompact } from "@/hooks/use-scroll-compact";
 
 import { LogDrawer } from "./log-drawer";
 import { NAV, isActive, type NavItem } from "./nav-items";
+import { UnseenDot } from "./unseen-dot";
 
 const left: NavItem[] = [NAV.home, NAV.search];
 const right: NavItem[] = [NAV.activity, NAV.profile];
@@ -18,29 +19,34 @@ const right: NavItem[] = [NAV.activity, NAV.profile];
  * screen readers), active tab shown as a filled icon. Compacts while scrolling
  * down. Replaced by <Sidebar /> from the `lg` breakpoint.
  */
-export function BottomNav() {
+export function BottomNav({ hasUnseenActivity }: { hasUnseenActivity: boolean }) {
   const pathname = usePathname();
   const compact = useScrollCompact();
 
   const renderTab = ({ href, label, icon: Icon }: NavItem) => {
     const active = isActive(pathname, href);
+    // No dot while you're on Activity: you're looking at it.
+    const unseen = href === NAV.activity.href && hasUnseenActivity && !active;
     return (
       <Link
         key={href}
         href={href}
-        aria-label={label}
+        aria-label={unseen ? `${label}, new` : label}
         aria-current={active ? "page" : undefined}
         className="grid h-full flex-1 place-items-center rounded-full transition-[opacity,transform] duration-150 hover:opacity-60 active:scale-90"
       >
-        <Icon
-          active={active}
-          className={cn(
-            "transition-[width,height] duration-300 ease-out-expo motion-reduce:transition-none",
-            compact ? "size-[22px]" : "size-[26px]",
-            // Instagram-style feedback: the icon pops as it fills in.
-            active && "motion-safe:animate-tab-pop",
-          )}
-        />
+        <span className="relative">
+          <Icon
+            active={active}
+            className={cn(
+              "transition-[width,height] duration-300 ease-out-expo motion-reduce:transition-none",
+              compact ? "size-[22px]" : "size-[26px]",
+              // Instagram-style feedback: the icon pops as it fills in.
+              active && "motion-safe:animate-tab-pop",
+            )}
+          />
+          {unseen && <UnseenDot className="-top-0.5 -right-1" />}
+        </span>
       </Link>
     );
   };

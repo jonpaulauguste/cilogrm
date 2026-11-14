@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
@@ -87,6 +87,7 @@ export function FoodSearch({
   customFoods,
   onPick,
   onCreate,
+  onDescribe,
   query,
   onQueryChange,
 }: {
@@ -94,6 +95,8 @@ export function FoodSearch({
   customFoods: Food[];
   onPick: (food: Food, grams?: number) => void;
   onCreate: (name: string) => void;
+  /** Open the AI estimator, carrying over whatever was typed. */
+  onDescribe: (text: string) => void;
   /** Owned by the parent so it survives going to a food and back. */
   query: string;
   onQueryChange: (query: string) => void;
@@ -127,6 +130,29 @@ export function FoodSearch({
             </>
           ) : (
             "Create a food"
+          )}
+        </span>
+      </button>
+    </li>
+  );
+
+  // "4 eggs and 2 slices of toast" isn't a search; offer to estimate it.
+  const describeRow = (
+    <li>
+      <button
+        type="button"
+        onPointerDown={(e) => e.preventDefault()}
+        onClick={() => onDescribe(q)}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-secondary"
+      >
+        <Sparkles className="size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 truncate">
+          {q ? (
+            <>
+              Estimate <span className="font-semibold">“{q}”</span>
+            </>
+          ) : (
+            "Describe or snap a meal"
           )}
         </span>
       </button>
@@ -186,6 +212,8 @@ export function FoodSearch({
       )}
 
       <ul className="mt-2 flex-1 overflow-y-auto px-2 pb-[max(env(safe-area-inset-bottom),1rem)]">
+        {!q && describeRow}
+
         {!q &&
           tab === "recent" &&
           (recents.length === 0 ? (
@@ -244,6 +272,7 @@ export function FoodSearch({
               <li className="px-3 py-4 text-center text-sm text-muted-foreground">No matches.</li>
             )}
             {createRow}
+            {describeRow}
           </>
         )}
       </ul>

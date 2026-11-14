@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { requireMember } from "@/lib/auth/dal";
+import { BUCKETS } from "@/features/media/paths";
+import { getUserId, requireMember } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { THEME_COOKIE, THEME_COOKIE_MAX_AGE, themeSchema } from "@/lib/theme";
 
@@ -63,4 +65,67 @@ export async function createInvite(): Promise<InviteState> {
     return { status: "error", message: "Couldn't create an invite. Try again." };
   }
   return { status: "created", code: data };
+}
+
+/** AI meal estimates on/off (the disclosure sits next to the control). */
+export async function setAiMealsPreference(formData: FormData): Promise<void> {
+  const choice = z.enum(["on", "off"]).safeParse(formData.get("ai"));
+  if (!choice.success) return;
+
+  await requireMember();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_ai_meals", { p_enabled: choice.data === "on" });
+  if (error) throw new Error("Couldn't save that setting");
+  revalidatePath("/", "layout");
+}
+
+export type DeleteAccountState = { message?: string };
+
+/**
+ * Permanently delete the caller's account and everything they own.
+ *
+ * The user id comes from the verified session, never from the form. The
+ * database function can only delete its caller (docs/adr/0008), so there is
+ * no id to tamper with. Typing "delete" guards against a stray tap; Server
+ * Actions already reject cross-site posts.
+ */
+export async function deleteAccount(
+  _prev: DeleteAccountState,
+  formData: FormData,
+): Promise<DeleteAccountState> {
+  const userId = await getUserId();
+  if (!userId) redirect("/login");
+
+  const confirmation = String(formData.get("confirm") ?? "")
+    .trim()
+    .toLowerCase();
+  if (confirmation !== "delete") return { message: 'Type "delete" to confirm.' };
+
+  const supabase = await createClient();
+
+  // Files first, while the session can still reach them: database cascades
+  // don't touch Storage. If this fails we stop, rather than orphan photos
+  // that nobody would be able to delete afterwards.
+  for (const bucket of BUCKETS) {
+    const { data: files, error } = await supabase.storage
+      .from(bucket)
+      .list(userId, { limit: 1000 });
+    if (error) return { message: "Couldn't remove your photos. Try again." };
+    if (files.length > 0) {
+      const { error: removeError } = await supabase.storage
+        .from(bucket)
+        .remove(files.map((file) => `${userId}/${file.name}`));
+      if (removeError) return { message: "Couldn't remove your photos. Try again." };
+    }
+  }
+
+  const { error } = await supabase.rpc("delete_account");
+  if (error) {
+    console.error("delete_account failed", { code: error.code });
+    return { message: "Couldn't delete your account. Try again." };
+  }
+
+  // The user no longer exists, so only the local session cookies need clearing.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/login?deleted=1");
 }

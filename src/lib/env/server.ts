@@ -12,9 +12,8 @@ import { z } from "zod";
 const serverEnvSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1).optional(), // bypasses RLS — admin tasks only
   USDA_API_KEY: z.string().min(1).optional(), // Phase 4: food search
-  UPSTASH_REDIS_REST_URL: z.url().optional(), // rate limiting
-  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
-  GEMINI_API_KEY: z.string().min(1).optional(), // Phase 7: photo macros
+  GEMINI_API_KEY: z.string().min(1).optional(), // AI meal estimates (free tier)
+  GEMINI_MODEL: z.string().min(1).optional(), // override the default model alias
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

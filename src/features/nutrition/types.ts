@@ -6,7 +6,8 @@
 export const MEALS = ["breakfast", "lunch", "dinner", "snack"] as const;
 export type Meal = (typeof MEALS)[number];
 
-export type FoodSource = "usda" | "off" | "custom";
+/** "ai" is an estimate from a description or photo, not a database lookup. */
+export type FoodSource = "usda" | "off" | "custom" | "ai";
 
 /** A way to measure a food, e.g. { label: "1 large", g: 50 }. */
 export interface Serving {
@@ -17,7 +18,7 @@ export interface Serving {
 /** A food you can log: a search result, a recent food or a custom food. */
 export interface Food {
   source: FoodSource;
-  /** USDA fdcId / barcode; null for custom foods. */
+  /** USDA fdcId / barcode; null for custom foods and AI estimates. */
   external_id: string | null;
   custom_food_id: string | null;
   name: string;

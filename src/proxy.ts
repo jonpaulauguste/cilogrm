@@ -5,7 +5,7 @@ import { buildCsp, generateNonce } from "@/lib/security/csp";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Routes a signed-out visitor may open. Everything else requires a session. */
-const PUBLIC_PATHS = ["/login", "/auth/", "/invite/"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/invite/", "/privacy"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));

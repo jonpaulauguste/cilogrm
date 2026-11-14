@@ -94,7 +94,13 @@ export default async function LogFoodPage({ searchParams }: PageProps<"/log/food
       />
 
       <div className="pb-6">
-        <FoodLogger date={date} entries={entries} recents={recents} customFoods={customFoods} />
+        <FoodLogger
+          date={date}
+          entries={entries}
+          recents={recents}
+          customFoods={customFoods}
+          aiEnabled={profile.ai_meals_enabled_at !== null}
+        />
       </div>
     </>
   );

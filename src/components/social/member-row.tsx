@@ -14,7 +14,7 @@ export function MemberRow({ member, action }: { member: MemberResult; action?: R
   return (
     <li className="flex items-center justify-between gap-3 py-2.5">
       <Link href={`/u/${member.username}`} className="flex min-w-0 items-center gap-3">
-        <Avatar name={member.username} className="size-11" />
+        <Avatar name={member.username} path={member.avatar_path} className="size-11" />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{member.username}</span>
           {member.display_name && (

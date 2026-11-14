@@ -13,4 +13,9 @@ export const brand = {
   /** The icon is a white glyph on black in both themes. */
   backgroundColor: "#111111",
   accentColor: "#f3f3f3",
+  /**
+   * Where privacy questions go, shown on /privacy. Leave empty to tell
+   * members to ask whoever invited them.
+   */
+  privacyContact: "",
 } as const;
