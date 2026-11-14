@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { GoogleIcon } from "@/components/icons/google-icon";
 import { safeNextPath } from "@/lib/auth/redirect";
@@ -15,6 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : null);
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  const deleted = params.deleted === "1";
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 pt-[env(safe-area-inset-top)] pb-[max(env(safe-area-inset-bottom),2rem)]">
@@ -38,7 +40,18 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       )}
 
-      <p className="mt-6 text-center text-xs text-muted-foreground">Invite only.</p>
+      {deleted && (
+        <p role="status" className="mt-4 text-center text-sm text-muted-foreground">
+          Your account and data have been deleted.
+        </p>
+      )}
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Invite only. ·{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy
+        </Link>
+      </p>
     </main>
   );
 }

@@ -65,9 +65,10 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Phase 2:** routines (your split), prefilled workout logging, rest timer, real stats
 - [ ] **Phase 2b:** offline set logging (queue + sync)
 - [x] **Consistency:** heatmap and streaks (shipped with Phase 2; full-year view still to come)
-- [ ] **Phase 4:** nutrition: search, barcode scanning, daily macros
-- [ ] **Phase 5:** progress charts and PR detection
+- [x] **Phase 4:** nutrition: USDA search, custom foods, daily macros, TDEE targets (barcode scanning still to come)
+- [x] **Phase 5:** per-exercise progress charts (best set, estimated 1RM, volume) and PR badges in the feed
 - [x] **Phase 3 (social):** approve-to-follow, workout posts in the feed (summaries only), likes, activity, member search and profiles
-- [ ] **Phase 6:** bio, profile picture (private storage bucket, EXIF stripped), comments
-- [ ] **Phase 7:** AI photo macro estimation
-- [ ] **Phase 8:** polish, accessibility, backups, data export
+- [x] **Phase 6:** profile pictures and post photos (private buckets, EXIF stripped), comments, unseen-activity dot
+- [x] **Phase 7:** describe or snap a meal (Gemini; opt-in, daily cap, photos never stored)
+- [x] **Hardening:** account deletion, data export, privacy page, request limits in Postgres
+- [ ] **Phase 8:** polish, accessibility audit, backups

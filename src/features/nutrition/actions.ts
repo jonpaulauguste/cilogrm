@@ -7,17 +7,23 @@ import { requireMember } from "@/lib/auth/dal";
 import { addDays } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
+import { GeminiError, estimateMealWithGemini, isGeminiConfigured } from "./gemini";
 import { perServingToPer100 } from "./macros";
+import type { EstimatedItem } from "./meal-estimate";
 import {
   bodyStatsInput,
   customFoodInput,
+  estimateMealInput,
   isoDate,
   logFoodInput,
+  logMealInput,
   targetsInput,
   updateEntryInput,
   type BodyStatsInput,
   type CustomFoodInput,
+  type EstimateMealInput,
   type LogFoodInput,
+  type LogMealInput,
 } from "./schemas";
 import type { Food } from "./types";
 
@@ -57,6 +63,73 @@ export async function logFood(input: LogFoodInput): Promise<ActionResult> {
   if (error) return { ok: false, message: message(error, "Couldn't log that. Try again.") };
   refresh();
   return { ok: true };
+}
+
+/** Log every item of an estimated meal in one insert (all or nothing). */
+export async function logMeal(input: LogMealInput): Promise<ActionResult> {
+  await requireMember();
+  const parsed = logMealInput.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Check the amounts and try again." };
+  const { date, meal, items } = parsed.data;
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("food_logs")
+    .insert(items.map(({ quantity_g, food }) => ({ logged_on: date, meal, quantity_g, ...food })));
+  if (error) return { ok: false, message: message(error, "Couldn't log that. Try again.") };
+  refresh();
+  return { ok: true };
+}
+
+/** Turn AI meal estimates on (after reading the disclosure) or off. */
+export async function setAiMeals(enabled: boolean): Promise<ActionResult> {
+  await requireMember();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_ai_meals", { p_enabled: enabled === true });
+  if (error) return { ok: false, message: "Couldn't save that. Try again." };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const AI_FAILURE: Record<GeminiError["kind"], string> = {
+  unconfigured: "Meal estimates aren't set up yet.",
+  busy: "The estimator is busy right now. Try again in a minute.",
+  failed: "Couldn't estimate that. Try again.",
+};
+
+/**
+ * Estimate the foods in a described or photographed meal. Nothing is saved:
+ * the member reviews the items and logs them with logMeal(). The photo goes
+ * straight to Google and is never written to our database or storage.
+ */
+export async function estimateMeal(
+  input: EstimateMealInput,
+): Promise<ActionResult<{ items: EstimatedItem[]; remaining: number }>> {
+  await requireMember();
+  const parsed = estimateMealInput.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Describe the meal or add a photo." };
+  // Checked before the allowance is spent.
+  if (!isGeminiConfigured()) return { ok: false, message: AI_FAILURE.unconfigured };
+
+  // Opt-in and the daily cap are enforced in the database (claim_ai_meal).
+  const supabase = await createClient();
+  const { data: remaining, error } = await supabase.rpc("claim_ai_meal");
+  if (error) {
+    if (error.hint === "ai_meals_off")
+      return { ok: false, message: "Turn on meal estimates first." };
+    return { ok: false, message: AI_FAILURE.failed };
+  }
+  if (remaining < 0) {
+    return { ok: false, message: "You've used today's estimates. They reset at midnight UTC." };
+  }
+
+  try {
+    const items = await estimateMealWithGemini(parsed.data);
+    return { ok: true, data: { items, remaining } };
+  } catch (error) {
+    const kind = error instanceof GeminiError ? error.kind : "failed";
+    return { ok: false, message: AI_FAILURE[kind] };
+  }
 }
 
 export async function updateEntry(input: z.input<typeof updateEntryInput>): Promise<ActionResult> {

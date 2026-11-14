@@ -1,15 +1,17 @@
 "use client";
 
 import { cn } from "cn";
-import { Search, UserRound } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { PlusIcon } from "@/components/icons/nav-icons";
+import { Avatar } from "@/components/social/avatar";
 import { brand } from "@/lib/brand";
 
 import { LogDrawer } from "./log-drawer";
 import { NAV, isActive, type NavItem } from "./nav-items";
+import { UnseenDot } from "./unseen-dot";
 
 const items: NavItem[] = [NAV.home, NAV.activity, NAV.profile, NAV.settings];
 
@@ -17,7 +19,15 @@ const items: NavItem[] = [NAV.home, NAV.activity, NAV.profile, NAV.settings];
  * Desktop navigation (lg+): labelled left sidebar, the convention web apps
  * like Instagram and Hevy use once there is room for words.
  */
-export function Sidebar({ username }: { username: string }) {
+export function Sidebar({
+  username,
+  avatarPath,
+  hasUnseenActivity,
+}: {
+  username: string;
+  avatarPath: string | null;
+  hasUnseenActivity: boolean;
+}) {
   const pathname = usePathname();
 
   return (
@@ -43,6 +53,7 @@ export function Sidebar({ username }: { username: string }) {
       <nav className="mt-4 flex flex-col gap-1">
         {items.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
+          const unseen = href === NAV.activity.href && hasUnseenActivity && !active;
           return (
             <Link
               key={href}
@@ -53,11 +64,15 @@ export function Sidebar({ username }: { username: string }) {
                 active && "font-semibold",
               )}
             >
-              <Icon
-                active={active}
-                className={cn("size-6", active && "motion-safe:animate-tab-pop")}
-              />
+              <span className="relative">
+                <Icon
+                  active={active}
+                  className={cn("size-6", active && "motion-safe:animate-tab-pop")}
+                />
+                {unseen && <UnseenDot className="-top-0.5 -right-1" />}
+              </span>
               {label}
+              {unseen && <span className="sr-only">, new</span>}
             </Link>
           );
         })}
@@ -79,9 +94,7 @@ export function Sidebar({ username }: { username: string }) {
         href={NAV.profile.href}
         className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-secondary"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-secondary">
-          <UserRound className="size-5 text-muted-foreground" strokeWidth={1.5} aria-hidden />
-        </span>
+        <Avatar name={username} path={avatarPath} />
         <span className="truncate text-sm font-semibold">{username}</span>
       </Link>
     </aside>

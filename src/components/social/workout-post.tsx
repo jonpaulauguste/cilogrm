@@ -5,16 +5,28 @@ import { formatDuration, relativeTime } from "@/lib/relative-time";
 import { toDisplayWeight, type WeightUnit } from "@/lib/units";
 
 import { Avatar } from "./avatar";
+import { CommentsButton } from "./comments-button";
 import { LikeButton } from "./like-button";
+import { PostPhoto } from "./post-photo";
 
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
 
 /**
  * A finished workout as a feed post: who, when, the headline stats, and each
- * exercise's best set. Summary only, by design (docs/adr/0003). Each post is
- * its own bordered card so consecutive posts are easy to tell apart.
+ * exercise's best set (with a PR badge when it beat everything before it).
+ * Summary only, by design (docs/adr/0003). Each post is its own bordered card
+ * so consecutive posts are easy to tell apart.
  */
-export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
+export function WorkoutPost({
+  post,
+  unit,
+  viewerId,
+}: {
+  post: Post;
+  unit: WeightUnit;
+  /** The signed-in member: the author gets photo controls on their own posts. */
+  viewerId: string;
+}) {
   const volume = toDisplayWeight(post.volume_kg, unit) ?? 0;
   const stats = [
     { label: "Duration", value: formatDuration(post.started_at, post.ended_at) },
@@ -26,7 +38,7 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
     <article className="mx-4 mb-3 rounded-2xl border bg-card p-4">
       <header className="flex items-center gap-3">
         <Link href={`/u/${post.username}`} className="flex min-w-0 items-center gap-3">
-          <Avatar name={post.username} />
+          <Avatar name={post.username} path={post.avatar_path} />
           <span className="min-w-0">
             <span className="block truncate font-semibold">{post.username}</span>
             <span className="block text-xs text-muted-foreground">
@@ -37,6 +49,13 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
       </header>
 
       <h3 className="mt-3 text-lg font-bold tracking-tight">{post.name}</h3>
+
+      <PostPhoto
+        workoutId={post.workout_id}
+        path={post.photo_path}
+        ownerId={post.author_id === viewerId ? viewerId : null}
+        alt={`${post.username}'s ${post.name} workout`}
+      />
 
       <dl className="mt-2 flex gap-6">
         {stats.map(({ label, value }) => (
@@ -63,14 +82,26 @@ export function WorkoutPost({ post, unit }: { post: Post; unit: WeightUnit }) {
                   · {exercise.sets} {exercise.sets === 1 ? "set" : "sets"}
                 </span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums">{best}</span>
+              <span className="flex shrink-0 items-center gap-2 font-semibold tabular-nums">
+                {exercise.pr && (
+                  // Filled ink pill: a record is shown by form, not colour.
+                  <abbr
+                    title="Personal record"
+                    className="rounded-full bg-foreground px-1.5 py-0.5 text-[11px] leading-none font-bold text-background no-underline"
+                  >
+                    PR
+                  </abbr>
+                )}
+                {best}
+              </span>
             </li>
           );
         })}
       </ul>
 
-      <footer className="mt-2">
+      <footer className="mt-2 flex items-center gap-2">
         <LikeButton workoutId={post.workout_id} liked={post.liked_by_me} count={post.like_count} />
+        <CommentsButton workoutId={post.workout_id} count={post.comment_count} />
       </footer>
     </article>
   );

@@ -1,7 +1,8 @@
-import { ChevronRight, Plus, UserRound, Users } from "lucide-react";
+import { ChevronRight, Plus, Users } from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { Avatar } from "@/components/social/avatar";
 import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { TopBar } from "@/components/shell/top-bar";
@@ -88,7 +89,12 @@ export default async function HomePage() {
         {posts.length > 0 ? (
           <section aria-label="Feed" className="mt-4">
             {posts.map((post) => (
-              <WorkoutPost key={post.workout_id} post={post} unit={profile.unit_pref} />
+              <WorkoutPost
+                key={post.workout_id}
+                post={post}
+                unit={profile.unit_pref}
+                viewerId={profile.id}
+              />
             ))}
           </section>
         ) : (
@@ -114,9 +120,11 @@ export default async function HomePage() {
         aria-label="You"
         className="hidden self-start rounded-2xl border p-6 text-center xl:sticky xl:top-6 xl:block"
       >
-        <span className="mx-auto grid size-20 place-items-center rounded-full bg-secondary">
-          <UserRound className="size-10 text-muted-foreground" strokeWidth={1.5} aria-hidden />
-        </span>
+        <Avatar
+          name={profile.username}
+          path={profile.avatar_path}
+          className="mx-auto size-20 text-2xl"
+        />
         <p className="mt-3 font-semibold">{profile.username}</p>
         {profile.display_name && (
           <p className="text-sm text-muted-foreground">{profile.display_name}</p>

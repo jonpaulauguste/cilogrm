@@ -11,6 +11,7 @@ import { AmountForm } from "./amount-form";
 import { CustomFoodForm } from "./custom-food-form";
 import { FoodSearch } from "./food-search";
 import { sumEntries } from "./macros";
+import { MealEstimator } from "./meal-estimator";
 import { MEALS, type Food, type FoodLogEntry, type Meal, type RecentFood } from "./types";
 
 const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
@@ -18,6 +19,7 @@ const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 type View =
   | { kind: "search" }
   | { kind: "create"; name: string }
+  | { kind: "describe"; text: string }
   | { kind: "add"; food: Food; grams: number }
   | { kind: "edit"; entry: FoodLogEntry };
 
@@ -26,10 +28,12 @@ interface FoodLoggerProps {
   entries: FoodLogEntry[];
   recents: RecentFood[];
   customFoods: Food[];
+  /** Whether the member has opted in to AI meal estimates. */
+  aiEnabled: boolean;
 }
 
 /** The day's meals, with one bottom drawer for searching, adding and editing. */
-export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerProps) {
+export function FoodLogger({ date, entries, recents, customFoods, aiEnabled }: FoodLoggerProps) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>({ kind: "search" });
   const [meal, setMeal] = useState<Meal>("breakfast");
@@ -150,7 +154,13 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
       >
         <DrawerContent className="h-[85dvh] sm:mx-auto sm:max-w-lg">
           <DrawerTitle className="sr-only">
-            {view.kind === "edit" ? "Edit entry" : view.kind === "create" ? "New food" : "Add food"}
+            {view.kind === "edit"
+              ? "Edit entry"
+              : view.kind === "create"
+                ? "New food"
+                : view.kind === "describe"
+                  ? "Describe or snap a meal"
+                  : "Add food"}
           </DrawerTitle>
           <DrawerDescription className="sr-only">Log food for {meal}</DrawerDescription>
 
@@ -165,6 +175,18 @@ export function FoodLogger({ date, entries, recents, customFoods }: FoodLoggerPr
                 setView({ kind: "add", food, grams: grams ?? food.serving_g ?? 100 });
               }}
               onCreate={(name) => setView({ kind: "create", name })}
+              onDescribe={(text) => setView({ kind: "describe", text })}
+            />
+          )}
+
+          {view.kind === "describe" && (
+            <MealEstimator
+              date={date}
+              meal={meal}
+              enabled={aiEnabled}
+              initialText={view.text}
+              onBack={() => setView({ kind: "search" })}
+              onLogged={() => setOpen(false)}
             />
           )}
 

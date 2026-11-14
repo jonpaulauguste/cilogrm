@@ -48,7 +48,7 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
       </TopBar>
 
       <section className="flex items-center gap-6 px-4 pt-2 pb-4">
-        <Avatar name={member.username} className="size-20 text-2xl" />
+        <Avatar name={member.username} path={member.avatar_path} className="size-20 text-2xl" />
         <ProfileCounts counts={counts} />
       </section>
 
@@ -79,7 +79,9 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
         ) : posts.length === 0 ? (
           <EmptyState icon={Lock} title="No workouts yet" />
         ) : (
-          posts.map((post) => <WorkoutPost key={post.workout_id} post={post} unit={me.unit_pref} />)
+          posts.map((post) => (
+            <WorkoutPost key={post.workout_id} post={post} unit={me.unit_pref} viewerId={me.id} />
+          ))
         )}
       </div>
     </>

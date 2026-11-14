@@ -157,19 +157,39 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "carbs_target_g": number | null,"created_at": string,"display_name": string | null,"fat_target_g": number | null,"id": string,"invited_by": string | null,"kcal_target": number | null,"protein_target_g": number | null,"timezone": string,"unit_pref": Database["public"]['Enums']["weight_unit"],"updated_at": string,"username": string
+                    "activity_seen_at": string,"ai_meals_enabled_at": string | null,"avatar_path": string | null,"carbs_target_g": number | null,"created_at": string,"display_name": string | null,"fat_target_g": number | null,"id": string,"invited_by": string | null,"kcal_target": number | null,"protein_target_g": number | null,"timezone": string,"unit_pref": Database["public"]['Enums']["weight_unit"],"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id": string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username": string
+                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id": string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id"?: string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username"?: string
+                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id"?: string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "profiles_invited_by_fkey"
       columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "action": string,"count": number,"user_id": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"count"?: number,"user_id": string,"window_start": string
+                  }
+                  Update: {
+                    "action"?: string,"count"?: number,"user_id"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rate_limits_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -218,6 +238,32 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workout_comments": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"user_id": string,"workout_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"user_id"?: string,"workout_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"user_id"?: string,"workout_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_comments_workout_id_fkey"
+      columns: ["workout_id"]
+isOneToOne: false
+      referencedRelation: "workouts"
       referencedColumns: ["id"]
     }
                   ]
@@ -275,14 +321,14 @@ isOneToOne: false
                   ]
                 },"workouts": {
                   Row: {
-                    "ended_at": string | null,"id": string,"name": string,"routine_id": string | null,"started_at": string,"user_id": string
+                    "ended_at": string | null,"id": string,"name": string,"photo_path": string | null,"routine_id": string | null,"started_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ended_at"?: string | null,"id"?: string,"name": string,"routine_id"?: string | null,"started_at"?: string,"user_id": string
+                    "ended_at"?: string | null,"id"?: string,"name": string,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id": string
                   }
                   Update: {
-                    "ended_at"?: string | null,"id"?: string,"name"?: string,"routine_id"?: string | null,"started_at"?: string,"user_id"?: string
+                    "ended_at"?: string | null,"id"?: string,"name"?: string,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -307,12 +353,20 @@ isOneToOne: false
           Functions: {
             "activity":
 { Args: Record<PropertyKey, never>; Returns: {
-              "actor_id": string,"at": string,"display_name": string,"kind": string,"username": string,"workout_id": string,"workout_name": string
+              "actor_id": string,"at": string,"avatar_path": string,"detail": string,"display_name": string,"kind": string,"username": string,"workout_id": string,"workout_name": string
             }[]
                            },
 "activity_by_day":
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "day": string,"sets": number
+            }[]
+                           },
+"claim_ai_meal":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"comments_for":
+{ Args: { "p_workout_id": string }; Returns: {
+              "author_id": string,"avatar_path": string,"body": string,"can_delete": boolean,"created_at": string,"display_name": string,"id": string,"username": string
             }[]
                            },
 "copy_food_day":
@@ -321,9 +375,17 @@ isOneToOne: false
 "create_invite":
 { Args: { "p_max_uses"?: number }; Returns: string
                            },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"exercise_progress":
+{ Args: { "p_exercise_id": string }; Returns: {
+              "best_reps": number,"best_weight_kg": number,"day": string,"est_1rm_kg": number,"max_reps": number,"sets": number,"volume_kg": number,"workout_id": string
+            }[]
+                           },
 "feed":
 { Args: { "p_author"?: string,"p_before"?: string,"p_limit"?: number }; Returns: {
-              "author_id": string,"display_name": string,"ended_at": string,"exercises": Json,"like_count": number,"liked_by_me": boolean,"name": string,"set_count": number,"started_at": string,"username": string,"volume_kg": number,"workout_id": string
+              "author_id": string,"avatar_path": string,"comment_count": number,"display_name": string,"ended_at": string,"exercises": Json,"like_count": number,"liked_by_me": boolean,"name": string,"photo_path": string,"set_count": number,"started_at": string,"username": string,"volume_kg": number,"workout_id": string
             }[]
                            },
 "finish_workout":
@@ -331,12 +393,20 @@ isOneToOne: false
                            },
 "follow_list":
 { Args: { "p_kind": string,"p_query"?: string,"p_username": string }; Returns: {
-              "display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
+              "avatar_path": string,"display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
             }[]
+                           },
+"logged_exercises":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "best_weight_kg": number,"exercise_id": string,"kind": Database["public"]['Enums']["exercise_kind"],"last_at": string,"max_reps": number,"name": string,"workouts": number
+            }[]
+                           },
+"mark_activity_seen":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "member_profile":
 { Args: { "p_username": string }; Returns: {
-              "can_view": boolean,"display_name": string,"follow_status": string,"followers": number,"following": number,"follows_me": boolean,"id": string,"username": string,"workouts": number
+              "avatar_path": string,"can_view": boolean,"display_name": string,"follow_status": string,"followers": number,"following": number,"follows_me": boolean,"id": string,"username": string,"workouts": number
             }[]
                            },
 "previous_sets":
@@ -357,15 +427,24 @@ isOneToOne: false
                            },
 "search_members":
 { Args: { "p_query": string }; Returns: {
-              "display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
+              "avatar_path": string,"display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
             }[]
+                           },
+"set_ai_meals":
+{ Args: { "p_enabled": boolean }; Returns: undefined
                            },
 "start_workout":
 { Args: { "p_routine_id": string }; Returns: string
+                           },
+"take_rate_limit":
+{ Args: { "p_action": string }; Returns: number
+                           },
+"unseen_activity_count":
+{ Args: Record<PropertyKey, never>; Returns: number
                            }
           }
           Enums: {
-            "activity_level": "sedentary"|"light"|"moderate"|"very"|"extra","exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","food_source": "usda"|"off"|"custom","meal": "breakfast"|"lunch"|"dinner"|"snack","sex_for_formula": "male"|"female"|"unspecified","weight_goal": "cut"|"maintain"|"bulk","weight_unit": "kg"|"lb"
+            "activity_level": "sedentary"|"light"|"moderate"|"very"|"extra","exercise_kind": "weight_reps"|"bodyweight_reps","follow_status": "pending"|"accepted","food_source": "usda"|"off"|"custom"|"ai","meal": "breakfast"|"lunch"|"dinner"|"snack","sex_for_formula": "male"|"female"|"unspecified","weight_goal": "cut"|"maintain"|"bulk","weight_unit": "kg"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -485,7 +564,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "activity_level": ["sedentary", "light", "moderate", "very", "extra"],"exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"food_source": ["usda", "off", "custom"],"meal": ["breakfast", "lunch", "dinner", "snack"],"sex_for_formula": ["male", "female", "unspecified"],"weight_goal": ["cut", "maintain", "bulk"],"weight_unit": ["kg", "lb"]
+            "activity_level": ["sedentary", "light", "moderate", "very", "extra"],"exercise_kind": ["weight_reps", "bodyweight_reps"],"follow_status": ["pending", "accepted"],"food_source": ["usda", "off", "custom", "ai"],"meal": ["breakfast", "lunch", "dinner", "snack"],"sex_for_formula": ["male", "female", "unspecified"],"weight_goal": ["cut", "maintain", "bulk"],"weight_unit": ["kg", "lb"]
           }
         }
 } as const

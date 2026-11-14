@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { searchUsda } from "@/features/nutrition/usda";
 import { getProfile } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * GET /api/foods/search?q=… → Food[] (members only).
@@ -19,6 +20,17 @@ export async function GET(request: NextRequest) {
   const query = (request.nextUrl.searchParams.get("q") ?? "").trim().replace(/\s+/g, " ");
   if (query.length < 2 || query.length > 60) {
     return NextResponse.json({ foods: [] });
+  }
+
+  // Per-member limit, counted in Postgres (docs/adr/0006). Fails open: if the
+  // counter itself errors, a search is better than a broken food log.
+  const supabase = await createClient();
+  const { data: remaining } = await supabase.rpc("take_rate_limit", { p_action: "food_search" });
+  if (typeof remaining === "number" && remaining < 0) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   }
 
   try {

@@ -1,10 +1,11 @@
-import { Dumbbell, UserRound } from "lucide-react";
+import { ChevronRight, Dumbbell, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SettingsIcon } from "@/components/icons/nav-icons";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
+import { AvatarUploader } from "@/components/social/avatar-uploader";
 import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { Heatmap } from "@/features/consistency/heatmap";
@@ -54,9 +55,11 @@ export default async function ProfilePage() {
       </TopBar>
 
       <section className="flex items-center gap-4 px-4 pt-2 pb-5">
-        <span className="grid size-20 shrink-0 place-items-center rounded-full bg-secondary">
-          <UserRound className="size-10 text-muted-foreground" strokeWidth={1.5} aria-hidden />
-        </span>
+        <AvatarUploader
+          userId={profile.id}
+          username={profile.username}
+          path={profile.avatar_path}
+        />
         <ProfileCounts counts={counts} />
       </section>
 
@@ -68,12 +71,28 @@ export default async function ProfilePage() {
         <Heatmap today={today} counts={activity} />
       </section>
 
+      <Link
+        href="/progress"
+        className="flex items-center justify-between border-b px-4 py-3.5 transition-colors hover:bg-secondary/60"
+      >
+        <span className="flex items-center gap-3 font-semibold">
+          <TrendingUp className="size-5" aria-hidden />
+          Progress
+        </span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
+
       {posts.length === 0 ? (
         <EmptyState icon={Dumbbell} title="No workouts yet" hint="Tap + to log your first." />
       ) : (
         <section aria-label="Your workouts" className="pt-4">
           {posts.map((post) => (
-            <WorkoutPost key={post.workout_id} post={post} unit={profile.unit_pref} />
+            <WorkoutPost
+              key={post.workout_id}
+              post={post}
+              unit={profile.unit_pref}
+              viewerId={profile.id}
+            />
           ))}
         </section>
       )}

@@ -16,7 +16,7 @@ const per100 = (max: number) => z.number().min(0).max(max);
 /** The food snapshot that goes into a log entry. */
 export const foodSnapshot = z
   .object({
-    source: z.enum(["usda", "off", "custom"]),
+    source: z.enum(["usda", "off", "custom", "ai"]),
     external_id: z.string().trim().min(1).max(40).nullable(),
     custom_food_id: z.uuid().nullable(),
     name: z.string().trim().min(1).max(120),
@@ -28,8 +28,11 @@ export const foodSnapshot = z
     serving_g: z.number().min(0.1).max(5000).nullable(),
     serving_label: z.string().trim().max(60).nullable(),
   })
-  .refine((f) => (f.source === "custom") === (f.external_id === null), {
-    message: "External foods need an id; custom foods don't",
+  .refine((f) => (f.source === "custom" || f.source === "ai") === (f.external_id === null), {
+    message: "External foods need an id; custom foods and estimates don't",
+  })
+  .refine((f) => f.source === "custom" || f.custom_food_id === null, {
+    message: "Only custom foods reference a custom food",
   });
 
 export const logFoodInput = z.object({
@@ -39,6 +42,33 @@ export const logFoodInput = z.object({
   food: foodSnapshot,
 });
 export type LogFoodInput = z.infer<typeof logFoodInput>;
+
+/** Several foods at once: the items of an AI-estimated meal. */
+export const logMealInput = z.object({
+  date: isoDate,
+  meal,
+  items: z
+    .array(z.object({ quantity_g: grams, food: foodSnapshot }))
+    .min(1)
+    .max(20),
+});
+export type LogMealInput = z.infer<typeof logMealInput>;
+
+/** A description, a photo (base64 JPEG), or both. */
+export const estimateMealInput = z
+  .object({
+    text: z.string().trim().max(500).optional(),
+    // ~650 kB of image. Server Actions cap the whole request body at 1 MB.
+    imageBase64: z
+      .string()
+      .max(900_000)
+      .regex(/^[A-Za-z0-9+/]+=*$/)
+      .optional(),
+  })
+  .refine((v) => Boolean(v.text) || Boolean(v.imageBase64), {
+    message: "Describe it or add a photo",
+  });
+export type EstimateMealInput = z.infer<typeof estimateMealInput>;
 
 export const updateEntryInput = z.object({
   id: z.uuid(),

@@ -15,6 +15,8 @@ export interface PostExercise {
   sets: number;
   best_weight_kg: number | null;
   best_reps: number | null;
+  /** Beat everything the author had logged for this exercise before. */
+  pr: boolean;
 }
 
 export interface Post {
@@ -30,6 +32,9 @@ export interface Post {
   like_count: number;
   liked_by_me: boolean;
   exercises: PostExercise[];
+  avatar_path: string | null;
+  photo_path: string | null;
+  comment_count: number;
 }
 
 export async function getFeed(authorId?: string): Promise<Post[]> {
@@ -58,6 +63,7 @@ export interface MemberProfile {
   follow_status: FollowStatus;
   follows_me: boolean;
   can_view: boolean;
+  avatar_path: string | null;
 }
 
 export const getMemberProfile = cache(async (username: string): Promise<MemberProfile | null> => {
@@ -74,6 +80,7 @@ export interface MemberResult {
   display_name: string | null;
   follow_status: FollowStatus;
   follows_me: boolean;
+  avatar_path: string | null;
 }
 
 export async function searchMembers(query: string): Promise<MemberResult[]> {
@@ -86,13 +93,16 @@ export async function searchMembers(query: string): Promise<MemberResult[]> {
 }
 
 export interface ActivityEvent {
-  kind: "follow_request" | "follow" | "like";
+  kind: "follow_request" | "follow" | "like" | "comment";
   actor_id: string;
   username: string;
   display_name: string | null;
   workout_id: string | null;
   workout_name: string | null;
   at: string;
+  avatar_path: string | null;
+  /** The start of the comment, for "comment" events. */
+  detail: string | null;
 }
 
 export async function getActivityEvents(): Promise<ActivityEvent[]> {
@@ -100,6 +110,36 @@ export async function getActivityEvents(): Promise<ActivityEvent[]> {
   const { data, error } = await supabase.rpc("activity");
   if (error) throw new Error(`Failed to load activity: ${error.message}`);
   return data as ActivityEvent[];
+}
+
+/** Events newer than your last visit to Activity (drives the dot on the heart). */
+export const getUnseenActivityCount = cache(async (): Promise<number> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("unseen_activity_count");
+  // The badge is decoration: never take the whole shell down over it.
+  if (error) {
+    console.error("unseen_activity_count failed", { code: error.code });
+    return 0;
+  }
+  return data ?? 0;
+});
+
+export interface Comment {
+  id: string;
+  author_id: string;
+  username: string;
+  display_name: string | null;
+  avatar_path: string | null;
+  body: string;
+  created_at: string;
+  can_delete: boolean;
+}
+
+export async function getCommentsFor(workoutId: string): Promise<Comment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("comments_for", { p_workout_id: workoutId });
+  if (error) throw new Error(`Failed to load comments: ${error.message}`);
+  return data;
 }
 
 export type FollowListKind = "followers" | "following";

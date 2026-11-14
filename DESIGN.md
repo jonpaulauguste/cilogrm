@@ -131,6 +131,10 @@ Nutrition needs four quantities told apart at a glance, which value and weight a
 
 All are ≥4:1 against background and card in both themes (WCAG non-text contrast needs 3:1). Hue is never the only cue: every coloured mark sits next to its label. Red is avoided so these never read as `destructive`.
 
+### The notification dot (the second deliberate exception)
+
+The Activity heart shows a 10px `destructive`-red dot with a 2px background ring when something has happened since you last opened Activity. This is the one place red means "new" rather than "error": the user asked for it, and it is the convention every feed app has trained people on. It appears nowhere else, never carries a number, and hides while you are on Activity. The link's accessible name gains ", new", so it is never colour alone.
+
 ## Typography
 
 Geist (self-hosted via `next/font`) is the only family. Geist Mono is loaded but reserved for code or measurement, never decoration.
@@ -208,6 +212,18 @@ An outlined icon in a 2px ink ring (80px), a 20px bold title, an optional one-li
 
 Sunday-first week columns that always fit their container: columns share the width (`1fr`) and cells are square, with a 3px gap and 3px radius. Profile shows the last 26 weeks (about 11px cells on a phone); a full 53-week year would shrink cells to about 6px, so the year view gets its own screen. Month labels sit over the column containing the 1st; weekday labels show M, W and F only. Below the grid: "**N** days" on the left and a "less ■■■■■ more" legend on the right. Days in the future are blank.
 
+### Progress chart
+
+One exercise over time, drawn as SVG like the heatmap. A single 2px ink line, one point per session, spaced evenly by session. Ordinary sessions are hollow dots and **records are filled**: form, not hue. The y-axis has round ticks on hairlines and doesn't start at zero. The headline above shows the latest session, or the one under your finger, with a filled "PR" pill when it was a record. A metric switch (Best set · Est. 1RM · Volume) uses the segmented control. One series and one axis, so there is no legend; an "All sessions" table sits underneath.
+
+### PR pill
+
+A filled ink pill reading "PR" (11px bold) beside an exercise's best set in a post, and beside the headline on a chart. Never coloured.
+
+### Comments
+
+A speech-bubble button with a count sits beside the heart. It opens a sheet: the thread (avatar, bold username, text, age) and a pill input with a circular ink send button pinned to the bottom.
+
 ### Loading states
 
 - **Navigation:** every screen has a `loading.tsx` skeleton that mirrors its real layout, so content arrives without a jump. Skeleton blocks use foreground at 8% and pulse gently (still under Reduce Motion). The container carries `aria-busy`.
@@ -235,7 +251,7 @@ iOS home-screen launches show the dumbbell mark (26% of the short side) centred 
 ### Don't:
 
 - Don't use gradients anywhere, including gradient text or tinted fades.
-- Don't introduce a hue (no lime, blue or brand accent); `destructive` is for errors only. The one exception is the four macro data colours below, and only for nutrition data.
+- Don't introduce a hue (no lime, blue or brand accent); `destructive` is for errors only. The two exceptions are the four macro data colours, only for nutrition data, and the notification dot on the Activity heart.
 - Don't use glass anywhere except the tab bar.
 - Don't put a kicker or eyebrow label above a heading.
 - Don't show fabricated activity, users or numbers. Use the empty state.

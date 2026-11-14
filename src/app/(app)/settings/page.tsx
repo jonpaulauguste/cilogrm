@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -9,7 +9,8 @@ import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { requireMember } from "@/lib/auth/dal";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
-import { setTheme, setUnits } from "./actions";
+import { setAiMealsPreference, setTheme, setUnits } from "./actions";
+import { DeleteAccount } from "./delete-account";
 import { InviteCard } from "./invite-card";
 import { TargetsForm } from "./targets-form";
 
@@ -24,6 +25,11 @@ const themes = [
 const units = [
   { value: "kg", label: "kg" },
   { value: "lb", label: "lb" },
+] as const;
+
+const aiChoices = [
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
 ] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -91,6 +97,20 @@ export default async function SettingsPage() {
         <TargetsForm targets={profile} />
       </Section>
 
+      <Section id="ai" title="Describe or snap a meal">
+        <SegmentedForm
+          action={setAiMealsPreference}
+          name="ai"
+          label="AI meal estimates"
+          options={aiChoices}
+          current={profile.ai_meals_enabled_at ? "on" : "off"}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">
+          When on, the descriptions and photos you choose to estimate are sent to Google Gemini,
+          which may use them to improve its models. cilogrm never stores the photos.
+        </p>
+      </Section>
+
       <Section id="invite" title="Invite friends">
         <InviteCard />
       </Section>
@@ -111,6 +131,32 @@ export default async function SettingsPage() {
             </button>
           </form>
         </div>
+
+        <ul className="mt-3 divide-y rounded-2xl border">
+          <li>
+            {/* A plain download link: the route sets Content-Disposition. */}
+            <a
+              href="/api/account/export"
+              download
+              className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-secondary/60"
+            >
+              <span className="font-semibold">Download my data</span>
+              <Download className="size-5 text-muted-foreground" aria-hidden />
+            </a>
+          </li>
+          <li>
+            <Link
+              href="/privacy"
+              className="flex items-center justify-between px-4 py-3.5 transition-colors hover:bg-secondary/60"
+            >
+              <span className="font-semibold">Privacy</span>
+              <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+            </Link>
+          </li>
+          <li>
+            <DeleteAccount />
+          </li>
+        </ul>
       </Section>
     </>
   );
