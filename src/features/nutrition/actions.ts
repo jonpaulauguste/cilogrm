@@ -117,6 +117,12 @@ export async function estimateMeal(
   if (error) {
     if (error.hint === "ai_meals_off")
       return { ok: false, message: "Turn on meal estimates first." };
+    if (error.hint === "ai_budget_spent")
+      return {
+        ok: false,
+        message:
+          "Meal estimates are paused for everyone until midnight UTC. Log it by search instead.",
+      };
     return { ok: false, message: AI_FAILURE.failed };
   }
   if (remaining < 0) {

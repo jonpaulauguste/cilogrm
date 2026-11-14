@@ -5,7 +5,9 @@ import { newImagePath, type Bucket } from "./paths";
 
 const OPTIONS: Record<Bucket, JpegOptions> = {
   avatars: { maxEdge: 512, quality: 0.85, square: true },
-  "workout-photos": { maxEdge: 1600, quality: 0.8 },
+  // 1080px matches what phones display in the feed; about half the bytes of
+  // 1600px, which is what the free storage and egress budgets are spent on.
+  "workout-photos": { maxEdge: 1080, quality: 0.75 },
 };
 
 /**
