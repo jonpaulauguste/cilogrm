@@ -13,6 +13,8 @@ export interface CspOptions {
   isDev: boolean;
   /** Supabase project URL; the browser talks to it directly (REST + Realtime). */
   supabaseUrl?: string;
+  /** Error reporting endpoint (Sentry ingest), which the browser posts to directly. */
+  errorReportingOrigin?: string;
 }
 
 export function generateNonce(): string {
@@ -21,13 +23,14 @@ export function generateNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-export function buildCsp({ nonce, isDev, supabaseUrl }: CspOptions): string {
+export function buildCsp({ nonce, isDev, supabaseUrl, errorReportingOrigin }: CspOptions): string {
   const connectSrc = ["'self'"];
   if (supabaseUrl) {
     const { origin, host } = new URL(supabaseUrl);
     // Realtime uses websockets on the same host.
     connectSrc.push(origin, `${origin.startsWith("https") ? "wss" : "ws"}://${host}`);
   }
+  if (errorReportingOrigin) connectSrc.push(new URL(errorReportingOrigin).origin);
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],

@@ -83,6 +83,12 @@ export default function PrivacyPage() {
             <strong>Google</strong> handles sign-in.
           </li>
           <li>
+            <strong>Sentry</strong> receives error reports when something breaks, plus timings for a
+            sample of page loads: the error, the page address and your browser and device type. Not
+            your name, email or account ID, and not your logs or meals. Reports are kept for 30
+            days.
+          </li>
+          <li>
             <strong>USDA FoodData Central</strong> receives the text you type into food search, with
             nothing that identifies you.
           </li>

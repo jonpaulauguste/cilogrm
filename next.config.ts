@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 /**
@@ -47,4 +48,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "jon-paul",
+  project: "cilogrm",
+  // Readable stack traces need source maps uploaded at build time, which needs
+  // SENTRY_AUTH_TOKEN (a Vercel env var, never committed). Without it the
+  // build skips the upload instead of failing, e.g. in CI and local builds.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  widenClientFileUpload: true,
+  silent: !process.env.CI,
+  telemetry: false,
+});

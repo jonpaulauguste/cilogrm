@@ -56,6 +56,13 @@ describe("buildCsp", () => {
     ]);
   });
 
+  it("lets the browser post error reports to the reporting origin only", () => {
+    const d = directives(
+      buildCsp({ nonce: "abc", isDev: false, errorReportingOrigin: "https://o1.ingest.sentry.io" }),
+    );
+    expect(d.get("connect-src")).toEqual(["'self'", "https://o1.ingest.sentry.io"]);
+  });
+
   it("uses plain websockets for a local http Supabase", () => {
     const d = directives(
       buildCsp({ nonce: "abc", isDev: true, supabaseUrl: "http://127.0.0.1:54321" }),

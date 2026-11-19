@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { safeNextPath } from "@/lib/auth/redirect";
 import { buildCsp, generateNonce } from "@/lib/security/csp";
+import { SENTRY_INGEST_ORIGIN } from "@/lib/sentry/options";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Routes a signed-out visitor may open. Everything else requires a session. */
@@ -24,6 +25,7 @@ export async function proxy(request: NextRequest) {
     nonce,
     isDev: process.env.NODE_ENV === "development",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    errorReportingOrigin: SENTRY_INGEST_ORIGIN,
   });
 
   // Next.js reads the nonce from the *request* CSP header during rendering.

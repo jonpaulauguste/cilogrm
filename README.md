@@ -71,5 +71,6 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Phase 6:** profile pictures and post photos (private buckets, EXIF stripped), comments, unseen-activity dot
 - [x] **Phase 7:** describe or snap a meal (Gemini; opt-in, daily cap, photos never stored)
 - [x] **Hardening:** account deletion, data export, privacy page, request limits in Postgres
+- [x] **Error tracking:** Sentry, privacy-scrubbed, production only
 - [x] **Backups:** nightly encrypted database dump, kept 30 days ([runbook](docs/runbooks/restore.md))
 - [ ] **Phase 8:** polish, accessibility audit
