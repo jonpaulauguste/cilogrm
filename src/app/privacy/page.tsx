@@ -6,7 +6,7 @@ import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Privacy" };
 
-const UPDATED = "2026-11-15";
+const UPDATED = "2026-11-19";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         {brand.name} is a small, invite-only app run by one person for friends. It isn&apos;t a
         business: there are no ads, no analytics trackers, and nothing is sold. Last updated{" "}
-        <time dateTime={UPDATED}>15 November 2026</time>.
+        <time dateTime={UPDATED}>19 November 2026</time>.
       </p>
 
       <Section title="What's stored">
@@ -111,8 +111,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Delete your account</strong> from Settings. Your profile, logs, photos, likes
-            and comments are removed immediately and permanently. There are no backups that would
-            keep a copy.
+            and comments are removed immediately. An encrypted nightly backup of the database is
+            kept for 30 days, so a copy can remain there until it expires.
           </li>
           <li>Remove a follower, a comment on your post, or a photo at any time.</li>
         </ul>

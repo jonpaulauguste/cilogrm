@@ -1,0 +1,90 @@
+name: Back up production database
+
+# Supabase's free plan keeps no backups. Every night this dumps the production
+# database (roles, schema, data), encrypts the dump to a public key, and keeps
+# it as a workflow artifact for 30 days. Only the holder of the matching
+# private key can read it. Restore steps: docs/runbooks/restore.md.
+#
+# Not included: files in Storage (avatars, workout photos). Losing them is
+# survivable; losing workouts is not.
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # daily, 07:17 UTC (off the hour to avoid the busiest minute)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-production
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, encrypt, upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      # An age public key ("age1..."). Not secret, but kept beside the others.
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4 # version comes from package.json "packageManager"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # The Supabase CLI version is pinned by package.json, same as migrate.yml.
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check configuration
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF BACKUP_AGE_RECIPIENT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set (Settings → Secrets and variables → Actions)"
+              exit 1
+            fi
+          done
+
+      - run: sudo apt-get install -y --no-install-recommends age
+
+      - run: pnpm exec supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      # The three files Supabase's own backup guide uses; restore them in this order.
+      - name: Dump
+        run: |
+          mkdir -p backup
+          pnpm exec supabase db dump --remote --role-only -f backup/1-roles.sql
+          pnpm exec supabase db dump --remote -f backup/2-schema.sql
+          pnpm exec supabase db dump --remote --data-only --use-copy -f backup/3-data.sql
+          # A tiny dump means something went wrong, not that the app is empty:
+          # auth and migration history alone are well over this.
+          size=$(stat -c %s backup/3-data.sql)
+          echo "data dump: $size bytes"
+          if [ "$size" -lt 2000 ]; then
+            echo "::error::data dump is suspiciously small ($size bytes)"
+            exit 1
+          fi
+
+      # Plain-text dumps never leave the runner; only the encrypted file is uploaded.
+      - name: Encrypt
+        run: |
+          name="cilogrm-$(date -u +%Y-%m-%dT%H%MZ)"
+          tar -czf - -C backup . | age -r "$BACKUP_AGE_RECIPIENT" -o "$name.tar.gz.age"
+          rm -rf backup
+          echo "BACKUP_FILE=$name.tar.gz.age" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0 # already compressed and encrypted

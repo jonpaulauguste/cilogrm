@@ -38,7 +38,7 @@ pnpm dev                     # http://localhost:3000
 ## Project layout
 
 ```text
-docs/            architecture decisions (adr/) and the security model
+docs/            architecture decisions (adr/), runbooks/ and the security model
 src/app/         routes, layouts, manifest and generated icons
 src/components/  shared UI (shadcn components live in ui/)
 src/lib/         env validation, Supabase clients, security helpers
@@ -71,4 +71,5 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Phase 6:** profile pictures and post photos (private buckets, EXIF stripped), comments, unseen-activity dot
 - [x] **Phase 7:** describe or snap a meal (Gemini; opt-in, daily cap, photos never stored)
 - [x] **Hardening:** account deletion, data export, privacy page, request limits in Postgres
-- [ ] **Phase 8:** polish, accessibility audit, backups
+- [x] **Backups:** nightly encrypted database dump, kept 30 days ([runbook](docs/runbooks/restore.md))
+- [ ] **Phase 8:** polish, accessibility audit

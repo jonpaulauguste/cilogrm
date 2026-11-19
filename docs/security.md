@@ -49,7 +49,7 @@ The browser is untrusted. Anything it sends is validated on the server, and ever
 ## Known accepted risks
 
 - `style-src 'unsafe-inline'` (see ADR 0001).
-- Free-tier Supabase has no automatic backups. Mitigated by a weekly encrypted `pg_dump` (Phase 8). When that lands, the privacy page must state the retention period.
+- Free-tier Supabase has no automatic backups. Mitigated by a nightly `pg_dump`, encrypted to an `age` public key and kept as a GitHub Actions artifact for 30 days (`.github/workflows/backup.yml`, [restore runbook](runbooks/restore.md)). The privacy page states the retention. Storage files (photos) are not backed up.
 - Gemini's free tier may train on submitted meal descriptions and photos. Disclosed, opt-in, off by default.
 - Invite redemption isn't throttled beyond Supabase's gateway limits; codes have ~59 bits of entropy (ADR 0006).
 - Images are proxied through Vercel rather than a CDN (ADR 0007).

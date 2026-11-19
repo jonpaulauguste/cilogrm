@@ -25,4 +25,4 @@ Members must be able to delete their account and everything they own. Deleting a
 
 - Storage cleanup and the database delete aren't one transaction. Files go first; if the delete then fails, the account survives without its photos, which is recoverable. The reverse order could strand files nobody can remove.
 - A stolen session can delete the account. That's true of any design without re-authentication; Google re-auth before deletion is the next step if this goes public.
-- There are no backups on the free tier, so deletion is immediate and final. If backups are added, the privacy page must say how long they keep data.
+- Deletion is immediate in the live database. Since 2026-11-19 an encrypted nightly backup is kept for 30 days (see `docs/runbooks/restore.md`), so a deleted account can survive there until the backup expires; the privacy page says so.
