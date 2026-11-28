@@ -4,6 +4,8 @@ import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
+import { FEED_PAGE_SIZE, type ActivityCursor } from "./paging";
+
 /*
  * Social reads go through SECURITY DEFINER functions that return summaries
  * only (docs/adr/0003-social-visibility.md). Never query another member's
@@ -37,11 +39,32 @@ export interface Post {
   comment_count: number;
 }
 
-export async function getFeed(authorId?: string): Promise<Post[]> {
+/** Where the next page starts: the last post you have (ties broken by id). */
+export interface FeedCursor {
+  before: string;
+  beforeId: string;
+}
+
+export interface FeedPage {
+  posts: Post[];
+  /** Null when there is nothing older. */
+  next: FeedCursor | null;
+}
+
+/**
+ * One page of posts, newest first: yours and approved follows' (or only
+ * `authorId`'s, for a profile). Pass the previous page's `next` for older.
+ */
+export async function getFeed(authorId?: string, cursor?: FeedCursor): Promise<FeedPage> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("feed", { p_author: authorId });
+  const { data, error } = await supabase.rpc("feed", {
+    p_author: authorId,
+    p_before: cursor?.before,
+    p_before_id: cursor?.beforeId,
+    p_limit: FEED_PAGE_SIZE,
+  });
   if (error) throw new Error(`Failed to load feed: ${error.message}`);
-  return data.map((p) => ({
+  const posts = data.map((p) => ({
     ...p,
     volume_kg: Number(p.volume_kg),
     exercises: (p.exercises as unknown as PostExercise[]).map((e) => ({
@@ -49,6 +72,14 @@ export async function getFeed(authorId?: string): Promise<Post[]> {
       best_weight_kg: e.best_weight_kg === null ? null : Number(e.best_weight_kg),
     })),
   }));
+  const last = posts.at(-1);
+  return {
+    posts,
+    next:
+      posts.length === FEED_PAGE_SIZE && last
+        ? { before: last.ended_at, beforeId: last.workout_id }
+        : null,
+  };
 }
 
 export type FollowStatus = "none" | "pending" | "accepted" | "self";
@@ -105,9 +136,13 @@ export interface ActivityEvent {
   detail: string | null;
 }
 
-export async function getActivityEvents(): Promise<ActivityEvent[]> {
+/** Requests and the newest events; pass the oldest event's cursor for older ones. */
+export async function getActivityEvents(before?: ActivityCursor): Promise<ActivityEvent[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("activity");
+  const { data, error } = await supabase.rpc("activity", {
+    p_before: before?.at,
+    p_before_key: before?.key,
+  });
   if (error) throw new Error(`Failed to load activity: ${error.message}`);
   return data as ActivityEvent[];
 }

@@ -6,9 +6,9 @@ import { notFound, redirect } from "next/navigation";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { Avatar } from "@/components/social/avatar";
-import { ProfileCounts } from "@/components/social/profile-counts";
+import { FeedList } from "@/components/social/feed-list";
 import { FollowButton } from "@/components/social/follow-button";
-import { WorkoutPost } from "@/components/social/workout-post";
+import { ProfileCounts } from "@/components/social/profile-counts";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
 import { requireMember } from "@/lib/auth/dal";
 
@@ -26,7 +26,7 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
 
   const member = await getMemberProfile(username);
   if (!member) notFound();
-  const posts = member.can_view ? await getFeed(member.id) : [];
+  const page = member.can_view ? await getFeed(member.id) : null;
 
   const counts = [
     { value: member.workouts, label: "workouts" },
@@ -76,12 +76,17 @@ export default async function MemberPage({ params }: PageProps<"/u/[username]">)
                 : "They'll need to approve your request."
             }
           />
-        ) : posts.length === 0 ? (
+        ) : !page || page.posts.length === 0 ? (
           <EmptyState icon={Lock} title="No workouts yet" />
         ) : (
-          posts.map((post) => (
-            <WorkoutPost key={post.workout_id} post={post} unit={me.unit_pref} viewerId={me.id} />
-          ))
+          <FeedList
+            page={page}
+            authorId={member.id}
+            unit={me.unit_pref}
+            viewerId={me.id}
+            label={`${member.username}'s workouts`}
+            className=""
+          />
         )}
       </div>
     </>
