@@ -104,6 +104,7 @@ export interface WorkoutSet {
   set_number: number;
   weight_kg: number | null;
   reps: number | null;
+  rpe: number | null;
   completed: boolean;
 }
 
@@ -112,6 +113,8 @@ export interface WorkoutDetail {
   name: string;
   started_at: string;
   ended_at: string | null;
+  notes: string | null;
+  routine_id: string | null;
   exercises: {
     exercise_id: string;
     position: number;
@@ -126,7 +129,7 @@ export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
   const { data, error } = await supabase
     .from("workouts")
     .select(
-      "id, name, started_at, ended_at, workout_sets(id, exercise_id, exercise_position, set_number, weight_kg, reps, completed_at, exercises(name, kind))",
+      "id, name, started_at, ended_at, notes, routine_id, workout_sets(id, exercise_id, exercise_position, set_number, weight_kg, reps, rpe, completed_at, exercises(name, kind))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -151,6 +154,7 @@ export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
       set_number: s.set_number,
       weight_kg: s.weight_kg === null ? null : Number(s.weight_kg),
       reps: s.reps,
+      rpe: s.rpe === null ? null : Number(s.rpe),
       completed: s.completed_at !== null,
     });
     byPosition.set(s.exercise_position, group);
@@ -161,8 +165,38 @@ export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
     name: data.name,
     started_at: data.started_at,
     ended_at: data.ended_at,
+    notes: data.notes,
+    routine_id: data.routine_id,
     exercises: [...byPosition.values()],
   };
+}
+
+export interface PreviousSet {
+  set_number: number;
+  weight_kg: number | null;
+  reps: number | null;
+}
+
+/**
+ * The last finished session's completed sets for each exercise, keyed by
+ * exercise id: the "last time" hint and the input to suggestNext().
+ */
+export async function getPreviousSets(
+  exerciseIds: string[],
+): Promise<Record<string, PreviousSet[]>> {
+  if (exerciseIds.length === 0) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("previous_sets", { p_exercise_ids: exerciseIds });
+  if (error) throw new Error(`Failed to load previous sets: ${error.message}`);
+  const byExercise: Record<string, PreviousSet[]> = {};
+  for (const row of data) {
+    (byExercise[row.exercise_id] ??= []).push({
+      set_number: row.set_number,
+      weight_kg: row.weight_kg === null ? null : Number(row.weight_kg),
+      reps: row.reps,
+    });
+  }
+  return byExercise;
 }
 
 /** Logged sets per day (member's timezone) between two ISO dates, inclusive. */

@@ -38,7 +38,7 @@ export function SegmentedForm<T extends string>({
       aria-label={label}
       className={cn(
         "relative grid gap-1 rounded-2xl bg-secondary p-1",
-        options.length === 2 ? "grid-cols-2" : "grid-cols-3",
+        options.length === 2 ? "grid-cols-2" : options.length === 4 ? "grid-cols-4" : "grid-cols-3",
       )}
     >
       <SegmentThumb name={name} values={options.map((o) => o.value)} current={current} />

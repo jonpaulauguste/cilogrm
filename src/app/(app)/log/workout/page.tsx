@@ -5,7 +5,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { startWorkout } from "@/features/workouts/actions";
+import { startEmptyWorkout, startWorkout } from "@/features/workouts/actions";
 import { getActiveWorkout, getRoutines } from "@/features/workouts/queries";
 import { ResumeCard } from "@/features/workouts/resume-card";
 import { RoutineActions } from "@/features/workouts/routine-actions";
@@ -41,6 +41,18 @@ export default async function LogWorkoutPage() {
       </TopBar>
 
       {active && <ResumeCard workout={active} />}
+
+      {!active && (
+        <form action={startEmptyWorkout} className="mx-4 mb-3">
+          <SubmitButton
+            pendingLabel="Starting…"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full border text-sm font-semibold"
+          >
+            <Plus className="size-4" aria-hidden />
+            Empty workout
+          </SubmitButton>
+        </form>
+      )}
 
       {routines.length === 0 ? (
         <EmptyState

@@ -9,7 +9,7 @@ import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { requireMember } from "@/lib/auth/dal";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
-import { setAiMealsPreference, setTheme, setUnits } from "./actions";
+import { setAiMealsPreference, setRestSeconds, setTheme, setUnits } from "./actions";
 import { DeleteAccount } from "./delete-account";
 import { InviteCard } from "./invite-card";
 import { TargetsForm } from "./targets-form";
@@ -25,6 +25,13 @@ const themes = [
 const units = [
   { value: "kg", label: "kg" },
   { value: "lb", label: "lb" },
+] as const;
+
+const rests = [
+  { value: "60", label: "1:00" },
+  { value: "90", label: "1:30" },
+  { value: "120", label: "2:00" },
+  { value: "180", label: "3:00" },
 ] as const;
 
 const aiChoices = [
@@ -78,6 +85,16 @@ export default async function SettingsPage() {
           label="Weight units"
           options={units}
           current={profile.unit_pref}
+        />
+      </Section>
+
+      <Section id="rest" title="Rest between sets">
+        <SegmentedForm
+          action={setRestSeconds}
+          name="rest"
+          label="Rest timer"
+          options={rests}
+          current={String(profile.rest_seconds) as (typeof rests)[number]["value"]}
         />
       </Section>
 

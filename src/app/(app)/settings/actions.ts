@@ -48,6 +48,20 @@ export async function setUnits(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+/** Default rest between sets, in seconds. */
+export async function setRestSeconds(formData: FormData): Promise<void> {
+  const seconds = z.coerce.number().int().min(15).max(600).safeParse(formData.get("rest"));
+  if (!seconds.success) return;
+  const profile = await requireMember();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ rest_seconds: seconds.data })
+    .eq("id", profile.id);
+  if (error) throw new Error("Couldn't save rest time");
+  revalidatePath("/settings");
+}
+
 export type InviteState =
   { status: "idle" } | { status: "created"; code: string } | { status: "error"; message: string };
 
