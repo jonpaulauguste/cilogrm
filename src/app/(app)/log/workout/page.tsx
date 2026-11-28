@@ -1,4 +1,4 @@
-import { ChevronRight, Dumbbell, Play, Plus } from "lucide-react";
+import { Dumbbell, Play, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,6 +7,7 @@ import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { startWorkout } from "@/features/workouts/actions";
 import { getActiveWorkout, getRoutines } from "@/features/workouts/queries";
+import { ResumeCard } from "@/features/workouts/resume-card";
 import { RoutineActions } from "@/features/workouts/routine-actions";
 import { requireMember } from "@/lib/auth/dal";
 
@@ -39,20 +40,7 @@ export default async function LogWorkoutPage() {
         <PageTitle>Workout</PageTitle>
       </TopBar>
 
-      {active && (
-        <Link
-          href={`/workout/${active.id}`}
-          className="mx-4 mb-4 flex items-center justify-between rounded-2xl bg-primary px-4 py-3.5 text-primary-foreground"
-        >
-          <span>
-            <span className="block text-xs opacity-70">In progress</span>
-            <span className="font-semibold">{active.name}</span>
-          </span>
-          <span className="flex items-center gap-1 text-sm font-semibold">
-            Resume <ChevronRight className="size-4" aria-hidden />
-          </span>
-        </Link>
-      )}
+      {active && <ResumeCard workout={active} />}
 
       {routines.length === 0 ? (
         <EmptyState

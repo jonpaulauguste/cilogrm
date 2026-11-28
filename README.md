@@ -2,7 +2,7 @@
 
 A play on "kilogram": a home-screen web app (PWA) for tracking workouts, training consistency and nutrition with friends. It is built to run entirely on free tiers.
 
-> **Status:** Phase 1 complete (sign-in, invites, membership). See the [roadmap](#roadmap).
+> **Status:** in daily use by a small group of friends. Workouts, social feed, progress charts, nutrition and AI meal estimates are live; performance, offline logging and a public demo are in progress. See the [roadmap](#roadmap).
 
 ## Stack
 
@@ -10,7 +10,7 @@ A play on "kilogram": a home-screen web app (PWA) for tracking workouts, trainin
 - **UI:** Tailwind CSS v4, shadcn/ui (Radix), Lucide icons
 - **Backend:** Supabase (Postgres, Auth, Row Level Security, Storage)
 - **Hosting:** Vercel
-- **Quality:** Vitest, Playwright, pgTAP, ESLint, Prettier, GitHub Actions, Dependabot
+- **Quality:** Vitest (unit), pgTAP (database and RLS), ESLint, Prettier, GitHub Actions, Dependabot
 
 ## Getting started
 
@@ -72,3 +72,16 @@ The full model is in [docs/security.md](docs/security.md). In short:
 - [x] **Phase 7:** describe or snap a meal (Gemini; opt-in, daily cap, photos never stored)
 - [x] **Hardening:** account deletion, data export, privacy page, request limits in Postgres
 - [ ] **Phase 8:** polish, accessibility audit, backups
+
+### Next: performance, resilience and a public demo
+
+Each step ships as its own pull request.
+
+- [x] **Quick wins:** streak computed in SQL (one integer instead of 400 days of rows), the feed streams in behind the page, independent reads run in parallel, narrower cache revalidation, error pages, input and limit fixes
+- [ ] **Database performance:** indexes that match the hot queries, PRs precomputed when a workout finishes, a paginated feed, and a benchmark recorded in an ADR
+- [ ] **Testing and monitoring:** Playwright end-to-end tests and Lighthouse budgets in CI, Sentry, Vercel Speed Insights
+- [ ] **Live workout session:** instant set logging, flexible sessions (add, skip, reorder, swap), notes and RPE, rest settings, next-weight suggestions, workout history
+- [ ] **Offline logging:** service worker plus an IndexedDB outbox that syncs when the signal returns
+- [ ] **Web Push:** follow requests, likes, comments and rest alerts
+- [ ] **Insights:** weekly volume per muscle group, full-year heatmap, body-weight trend, live activity badge, unified search, profile editing
+- [ ] **Public demo:** a read-only demo account refreshed nightly, automated backups

@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 interface SegmentButtonProps {
   name: string;

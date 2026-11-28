@@ -1,7 +1,8 @@
 "use client";
 
-import { cn } from "cn";
 import { useId, type KeyboardEvent } from "react";
+
+import { cn } from "@/lib/utils";
 
 export interface SegmentChoice<T extends string> {
   value: T;

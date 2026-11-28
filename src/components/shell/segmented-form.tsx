@@ -1,5 +1,6 @@
-import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 import { SegmentButton } from "./segment-button";
 import { SegmentThumb } from "./segment-thumb";

@@ -137,9 +137,9 @@ export function RoutineEditor({
       }
       setLibrary((prev) => [
         ...prev,
-        { ...result.exercise, muscle_group: "other", kind: "weight_reps", custom: true },
+        { ...result.data, muscle_group: "other", kind: "weight_reps", custom: true },
       ]);
-      add(result.exercise);
+      add(result.data);
     });
   };
 

@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "cn";
 import { useState, useTransition } from "react";
 
 import { ActivityIcon } from "@/components/icons/nav-icons";
 import { setLike } from "@/features/social/actions";
+import { cn } from "@/lib/utils";
 
 interface LikeButtonProps {
   workoutId: string;

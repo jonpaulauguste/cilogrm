@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Plus } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
@@ -8,11 +9,28 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { copyPreviousDay, deleteEntry, logFood, updateEntry } from "./actions";
 import { AmountForm } from "./amount-form";
-import { CustomFoodForm } from "./custom-food-form";
-import { FoodSearch } from "./food-search";
 import { sumEntries } from "./macros";
-import { MealEstimator } from "./meal-estimator";
 import { MEALS, type Food, type FoodLogEntry, type Meal, type RecentFood } from "./types";
+
+/*
+ * The drawer's screens load on first open, not with the page: most visits to
+ * the food log only read the day, and the AI estimator (camera, image
+ * resizing) is the heaviest part of the nutrition bundle.
+ */
+const DrawerLoading = () => (
+  <div className="grid flex-1 place-items-center py-16">
+    <Spinner className="size-5" />
+  </div>
+);
+const FoodSearch = dynamic(() => import("./food-search").then((m) => m.FoodSearch), {
+  loading: DrawerLoading,
+});
+const MealEstimator = dynamic(() => import("./meal-estimator").then((m) => m.MealEstimator), {
+  loading: DrawerLoading,
+});
+const CustomFoodForm = dynamic(() => import("./custom-food-form").then((m) => m.CustomFoodForm), {
+  loading: DrawerLoading,
+});
 
 const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
 

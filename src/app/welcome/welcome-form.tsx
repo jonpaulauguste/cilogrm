@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "cn";
 import { useActionState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 import { redeemInvite, type WelcomeState } from "./actions";
 

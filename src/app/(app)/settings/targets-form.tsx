@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 
 import { SubmitButton } from "@/components/ui/submit-button";
-import { setTargets, type ActionResult } from "@/features/nutrition/actions";
+import { setTargets } from "@/features/nutrition/actions";
+import type { ActionResult } from "@/lib/actions";
 
 interface Targets {
   kcal_target: number | null;

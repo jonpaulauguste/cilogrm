@@ -9,9 +9,8 @@ import { AvatarUploader } from "@/components/social/avatar-uploader";
 import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { Heatmap } from "@/features/consistency/heatmap";
-import { currentStreak } from "@/features/consistency/streak";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
-import { getActivity, getWorkoutCount } from "@/features/workouts/queries";
+import { getActivity, getCurrentStreak } from "@/features/workouts/queries";
 import { requireMember } from "@/lib/auth/dal";
 import { addDays, todayIn } from "@/lib/dates";
 
@@ -22,16 +21,16 @@ export default async function ProfilePage() {
   // "Today" in the member's own timezone, so late sessions land on the right square.
   const today = todayIn(profile.timezone);
   // 26 weeks for the grid, plus a week of slack so the first column is complete.
-  const [activity, workouts, me, posts] = await Promise.all([
+  const [activity, streak, me, posts] = await Promise.all([
     getActivity(addDays(today, -26 * 7 - 7), today),
-    getWorkoutCount(),
+    getCurrentStreak(),
     getMemberProfile(profile.username),
     getFeed(profile.id),
   ]);
 
   const counts = [
-    { value: workouts, label: "workouts" },
-    { value: currentStreak(Object.keys(activity), today), label: "streak" },
+    { value: me?.workouts ?? 0, label: "workouts" },
+    { value: streak, label: "streak" },
     { value: me?.followers ?? 0, label: "followers", href: `/u/${profile.username}/followers` },
     { value: me?.following ?? 0, label: "following", href: `/u/${profile.username}/following` },
   ];

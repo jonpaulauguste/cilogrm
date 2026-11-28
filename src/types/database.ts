@@ -375,6 +375,9 @@ isOneToOne: false
 "create_invite":
 { Args: { "p_max_uses"?: number }; Returns: string
                            },
+"current_streak":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "delete_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },

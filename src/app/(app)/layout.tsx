@@ -14,8 +14,9 @@ import { requireMember } from "@/lib/auth/dal";
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   // Members only: signed out → /login, not yet invited → /welcome.
-  const profile = await requireMember();
-  const hasUnseenActivity = (await getUnseenActivityCount()) > 0;
+  // Independent reads: run them together (the badge query never throws).
+  const [profile, unseen] = await Promise.all([requireMember(), getUnseenActivityCount()]);
+  const hasUnseenActivity = unseen > 0;
 
   return (
     <>

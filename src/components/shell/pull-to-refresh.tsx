@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "cn";
 import { ArrowDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 /** Indicator travel (px, after rubber-banding) that arms a refresh: ~110px of finger. */
 const TRIGGER = 56;

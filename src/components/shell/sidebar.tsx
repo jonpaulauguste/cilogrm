@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { PlusIcon } from "@/components/icons/nav-icons";
 import { Avatar } from "@/components/social/avatar";
 import { brand } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 import { LogDrawer } from "./log-drawer";
 import { NAV, isActive, type NavItem } from "./nav-items";

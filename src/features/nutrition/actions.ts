@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import type { ActionResult } from "@/lib/actions";
 import { requireMember } from "@/lib/auth/dal";
 import { addDays } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -32,10 +33,8 @@ import type { Food } from "./types";
  * re-check membership, and let RLS enforce ownership.
  */
 
-export type ActionResult<T = undefined> =
-  ({ ok: true } & (T extends undefined ? object : { data: T })) | { ok: false; message: string };
-
-const refresh = () => {
+/** Food data shows on the food log and on Home's "today" row. */
+const revalidateFood = () => {
   revalidatePath("/log/food");
   revalidatePath("/");
 };
@@ -61,7 +60,7 @@ export async function logFood(input: LogFoodInput): Promise<ActionResult> {
     ...food,
   });
   if (error) return { ok: false, message: message(error, "Couldn't log that. Try again.") };
-  refresh();
+  revalidateFood();
   return { ok: true };
 }
 
@@ -77,7 +76,7 @@ export async function logMeal(input: LogMealInput): Promise<ActionResult> {
     .from("food_logs")
     .insert(items.map(({ quantity_g, food }) => ({ logged_on: date, meal, quantity_g, ...food })));
   if (error) return { ok: false, message: message(error, "Couldn't log that. Try again.") };
-  refresh();
+  revalidateFood();
   return { ok: true };
 }
 
@@ -87,7 +86,8 @@ export async function setAiMeals(enabled: boolean): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_ai_meals", { p_enabled: enabled === true });
   if (error) return { ok: false, message: "Couldn't save that. Try again." };
-  revalidatePath("/", "layout");
+  revalidatePath("/log/food");
+  revalidatePath("/settings");
   return { ok: true };
 }
 
@@ -141,7 +141,7 @@ export async function updateEntry(input: z.input<typeof updateEntryInput>): Prom
   const supabase = await createClient();
   const { error } = await supabase.from("food_logs").update({ meal, quantity_g }).eq("id", id);
   if (error) return { ok: false, message: "Couldn't save that. Try again." };
-  refresh();
+  revalidateFood();
   return { ok: true };
 }
 
@@ -153,7 +153,7 @@ export async function deleteEntry(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.from("food_logs").delete().eq("id", parsed.data);
   if (error) return { ok: false, message: "Couldn't delete that. Try again." };
-  refresh();
+  revalidateFood();
   return { ok: true };
 }
 
@@ -169,7 +169,7 @@ export async function copyPreviousDay(date: string): Promise<ActionResult<{ copi
     p_to: parsed.data,
   });
   if (error) return { ok: false, message: message(error, "Couldn't copy. Try again.") };
-  refresh();
+  revalidateFood();
   return { ok: true, data: { copied: data } };
 }
 
@@ -241,7 +241,8 @@ export async function setTargets(_prev: ActionResult, formData: FormData): Promi
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", profile.id);
   if (error) return { ok: false, message: "Couldn't save targets." };
-  revalidatePath("/", "layout");
+  revalidateFood();
+  revalidatePath("/settings/targets");
   return { ok: true };
 }
 
@@ -260,6 +261,7 @@ export async function saveBodyStats(input: BodyStatsInput): Promise<ActionResult
 
   const { error } = await supabase.from("profiles").update(targets).eq("id", profile.id);
   if (error) return { ok: false, message: "Couldn't save targets." };
-  revalidatePath("/", "layout");
+  revalidateFood();
+  revalidatePath("/settings/targets");
   return { ok: true };
 }

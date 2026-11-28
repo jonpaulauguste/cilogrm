@@ -1,5 +1,6 @@
-import { cn } from "cn";
 import Link from "next/link";
+
+import { cn } from "@/lib/utils";
 
 export interface ProfileCount {
   value: number;

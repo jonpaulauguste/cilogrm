@@ -1,6 +1,5 @@
-import { cn } from "cn";
-
 import { mediaUrl } from "@/features/media/paths";
+import { cn } from "@/lib/utils";
 
 /**
  * A member's profile picture, or their initial on an ink disc until they add

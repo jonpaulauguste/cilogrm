@@ -34,17 +34,23 @@ export interface RoutineSummary {
   exercises: { name: string; target_sets: number; target_reps: number; exercise_id: string }[];
 }
 
-export const getRoutines = cache(async (): Promise<RoutineSummary[]> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("routines")
-    .select(
-      "id, name, routine_exercises(position, target_sets, target_reps, exercise_id, exercises(name))",
-    )
-    .order("created_at");
-  if (error) throw new Error(`Failed to load routines: ${error.message}`);
+const ROUTINE_COLUMNS =
+  "id, name, routine_exercises(position, target_sets, target_reps, exercise_id, exercises(name))";
 
-  return data.map((r) => ({
+type RoutineRow = {
+  id: string;
+  name: string;
+  routine_exercises: {
+    position: number;
+    target_sets: number;
+    target_reps: number;
+    exercise_id: string;
+    exercises: { name: string } | null;
+  }[];
+};
+
+function toRoutineSummary(r: RoutineRow): RoutineSummary {
+  return {
     id: r.id,
     name: r.name,
     exercises: [...r.routine_exercises]
@@ -55,11 +61,29 @@ export const getRoutines = cache(async (): Promise<RoutineSummary[]> => {
         target_sets: re.target_sets,
         target_reps: re.target_reps,
       })),
-  }));
+  };
+}
+
+export const getRoutines = cache(async (): Promise<RoutineSummary[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("routines")
+    .select(ROUTINE_COLUMNS)
+    .order("created_at");
+  if (error) throw new Error(`Failed to load routines: ${error.message}`);
+  return data.map(toRoutineSummary);
 });
 
+/** One routine by id (RLS: only your own), or null. */
 export async function getRoutine(id: string): Promise<RoutineSummary | null> {
-  return (await getRoutines()).find((r) => r.id === id) ?? null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("routines")
+    .select(ROUTINE_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load routine: ${error.message}`);
+  return data ? toRoutineSummary(data) : null;
 }
 
 export const getActiveWorkout = cache(async () => {
@@ -151,12 +175,14 @@ export const getActivity = cache(
   },
 );
 
-export const getWorkoutCount = cache(async (): Promise<number> => {
+/**
+ * Consecutive training days ending today or yesterday, in the member's
+ * timezone. Computed in SQL (public.current_streak) so no screen has to load
+ * a long activity window just to count it.
+ */
+export const getCurrentStreak = cache(async (): Promise<number> => {
   const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("workouts")
-    .select("id", { count: "exact", head: true })
-    .not("ended_at", "is", null);
-  if (error) throw new Error(`Failed to count workouts: ${error.message}`);
-  return count ?? 0;
+  const { data, error } = await supabase.rpc("current_streak");
+  if (error) throw new Error(`Failed to load streak: ${error.message}`);
+  return data ?? 0;
 });

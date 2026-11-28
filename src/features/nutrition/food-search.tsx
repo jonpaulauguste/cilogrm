@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "cn";
 import { Plus, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 import type { Food, RecentFood } from "./types";
 
