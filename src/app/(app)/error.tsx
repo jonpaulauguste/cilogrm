@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Something on a signed-in screen threw (a failed query, or a form action
@@ -14,7 +15,9 @@ import { EmptyState } from "@/components/shell/empty-state";
  */
 export default function AppError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
-    console.error(error);
+    // Server errors are already reported (src/instrumentation.ts); this
+    // catches ones thrown while rendering in the browser.
+    reportError(error);
   }, [error]);
 
   return (

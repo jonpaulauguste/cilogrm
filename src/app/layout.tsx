@@ -1,3 +1,4 @@
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
@@ -70,7 +71,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${themeClass(theme)} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        {/* Real-user Core Web Vitals, cookieless (docs/adr/0010). Only on
+            Vercel, where its same-origin endpoint exists. */}
+        {process.env.VERCEL && <SpeedInsights />}
+      </body>
     </html>
   );
 }

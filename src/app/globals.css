@@ -68,9 +68,12 @@
     }
   }
 
+  /* Starts partly visible, not at 0: browsers don't count fully transparent
+     content as painted, so a fade from 0 delayed Largest Contentful Paint on
+     every cold load (Lighthouse reported NO_LCP). */
   @keyframes page-in {
     from {
-      opacity: 0;
+      opacity: 0.5;
       transform: translateY(6px);
     }
   }

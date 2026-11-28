@@ -3,7 +3,6 @@
 import { useId, useState, type ReactNode } from "react";
 
 import type { Bucket } from "@/features/media/paths";
-import { uploadImage } from "@/features/media/upload";
 
 /**
  * Wraps the hidden file input every photo control needs: pick → shrink and
@@ -31,6 +30,10 @@ export function ImagePicker({
     setBusy(true);
     setError(null);
     try {
+      // Loaded on first use: the Supabase browser client (and env validation)
+      // is the largest dependency in the bundle and only this needs it, so
+      // every screen showing an "Add photo" button would otherwise ship it.
+      const { uploadImage } = await import("@/features/media/upload");
       const path = await uploadImage(bucket, userId, file);
       setError(await onUploaded(path));
     } catch {

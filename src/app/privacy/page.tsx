@@ -6,7 +6,7 @@ import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Privacy" };
 
-const UPDATED = "2026-11-15";
+const UPDATED = "2026-11-28";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,8 +31,8 @@ export default function PrivacyPage() {
       <h1 className="mt-6 text-[22px] font-bold tracking-tight">Privacy</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {brand.name} is a small, invite-only app run by one person for friends. It isn&apos;t a
-        business: there are no ads, no analytics trackers, and nothing is sold. Last updated{" "}
-        <time dateTime={UPDATED}>15 November 2026</time>.
+        business: there are no ads, no tracking across sites, and nothing is sold. Last updated{" "}
+        <time dateTime={UPDATED}>28 November 2026</time>.
       </p>
 
       <Section title="What's stored">
@@ -77,7 +77,13 @@ export default function PrivacyPage() {
             <strong>Supabase</strong> hosts the database, sign-in and photo storage.
           </li>
           <li>
-            <strong>Vercel</strong> hosts the app.
+            <strong>Vercel</strong> hosts the app, and measures how fast pages load for real visits
+            (Speed Insights: timings, page path and device type; no cookies, nothing that identifies
+            you).
+          </li>
+          <li>
+            <strong>Sentry</strong> receives error reports when something breaks: what failed and
+            where in the code. Not your name, email, cookies or anything you&apos;ve logged.
           </li>
           <li>
             <strong>Google</strong> handles sign-in.
