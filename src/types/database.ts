@@ -157,14 +157,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "activity_seen_at": string,"ai_meals_enabled_at": string | null,"avatar_path": string | null,"carbs_target_g": number | null,"created_at": string,"display_name": string | null,"fat_target_g": number | null,"id": string,"invited_by": string | null,"kcal_target": number | null,"protein_target_g": number | null,"timezone": string,"unit_pref": Database["public"]['Enums']["weight_unit"],"updated_at": string,"username": string
+                    "activity_seen_at": string,"ai_meals_enabled_at": string | null,"avatar_path": string | null,"carbs_target_g": number | null,"created_at": string,"display_name": string | null,"fat_target_g": number | null,"id": string,"invited_by": string | null,"kcal_target": number | null,"protein_target_g": number | null,"rest_seconds": number,"timezone": string,"unit_pref": Database["public"]['Enums']["weight_unit"],"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id": string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username": string
+                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id": string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"rest_seconds"?: number,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id"?: string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username"?: string
+                    "activity_seen_at"?: string,"ai_meals_enabled_at"?: string | null,"avatar_path"?: string | null,"carbs_target_g"?: number | null,"created_at"?: string,"display_name"?: string | null,"fat_target_g"?: number | null,"id"?: string,"invited_by"?: string | null,"kcal_target"?: number | null,"protein_target_g"?: number | null,"rest_seconds"?: number,"timezone"?: string,"unit_pref"?: Database["public"]['Enums']["weight_unit"],"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     {
@@ -327,14 +327,14 @@ isOneToOne: false
                   ]
                 },"workout_sets": {
                   Row: {
-                    "completed_at": string | null,"exercise_id": string,"exercise_position": number,"id": string,"reps": number | null,"set_number": number,"user_id": string,"weight_kg": number | null,"workout_id": string
+                    "completed_at": string | null,"exercise_id": string,"exercise_position": number,"id": string,"reps": number | null,"rpe": number | null,"set_number": number,"user_id": string,"weight_kg": number | null,"workout_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_at"?: string | null,"exercise_id": string,"exercise_position": number,"id"?: string,"reps"?: number | null,"set_number": number,"user_id": string,"weight_kg"?: number | null,"workout_id": string
+                    "completed_at"?: string | null,"exercise_id": string,"exercise_position": number,"id"?: string,"reps"?: number | null,"rpe"?: number | null,"set_number": number,"user_id": string,"weight_kg"?: number | null,"workout_id": string
                   }
                   Update: {
-                    "completed_at"?: string | null,"exercise_id"?: string,"exercise_position"?: number,"id"?: string,"reps"?: number | null,"set_number"?: number,"user_id"?: string,"weight_kg"?: number | null,"workout_id"?: string
+                    "completed_at"?: string | null,"exercise_id"?: string,"exercise_position"?: number,"id"?: string,"reps"?: number | null,"rpe"?: number | null,"set_number"?: number,"user_id"?: string,"weight_kg"?: number | null,"workout_id"?: string
                   }
                   Relationships: [
                     {
@@ -353,14 +353,14 @@ isOneToOne: false
                   ]
                 },"workouts": {
                   Row: {
-                    "ended_at": string | null,"id": string,"name": string,"photo_path": string | null,"routine_id": string | null,"started_at": string,"user_id": string
+                    "ended_at": string | null,"id": string,"name": string,"notes": string | null,"photo_path": string | null,"routine_id": string | null,"started_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ended_at"?: string | null,"id"?: string,"name": string,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id": string
+                    "ended_at"?: string | null,"id"?: string,"name": string,"notes"?: string | null,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id": string
                   }
                   Update: {
-                    "ended_at"?: string | null,"id"?: string,"name"?: string,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id"?: string
+                    "ended_at"?: string | null,"id"?: string,"name"?: string,"notes"?: string | null,"photo_path"?: string | null,"routine_id"?: string | null,"started_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -460,6 +460,9 @@ isOneToOne: false
 "save_routine":
 { Args: { "p_id"?: string,"p_items": Json,"p_name": string }; Returns: string
                            },
+"save_sets":
+{ Args: { "p_deleted"?: (string)[],"p_sets": Json,"p_workout": string }; Returns: undefined
+                           },
 "search_members":
 { Args: { "p_query": string }; Returns: {
               "avatar_path": string,"display_name": string,"follow_status": string,"follows_me": boolean,"id": string,"username": string
@@ -467,6 +470,9 @@ isOneToOne: false
                            },
 "set_ai_meals":
 { Args: { "p_enabled": boolean }; Returns: undefined
+                           },
+"start_empty_workout":
+{ Args: { "p_name"?: string }; Returns: string
                            },
 "start_workout":
 { Args: { "p_routine_id": string }; Returns: string

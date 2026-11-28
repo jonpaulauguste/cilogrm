@@ -48,7 +48,16 @@ export function WorkoutPost({
         </Link>
       </header>
 
-      <h3 className="mt-3 text-lg font-bold tracking-tight">{post.name}</h3>
+      <h3 className="mt-3 text-lg font-bold tracking-tight">
+        {/* Your own workouts open for review and corrections. */}
+        {post.author_id === viewerId ? (
+          <Link href={`/workout/${post.workout_id}`} className="hover:underline">
+            {post.name}
+          </Link>
+        ) : (
+          post.name
+        )}
+      </h3>
 
       <PostPhoto
         workoutId={post.workout_id}
