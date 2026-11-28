@@ -1,13 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { brand } from "@/lib/brand";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Last resort, when the root layout itself fails. It replaces the whole
  * document, so it brings its own <html> and <body> and can't rely on the
  * app's stylesheet: inline styles only, following the OS colour scheme.
  */
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
+
   return (
     <html lang="en">
       <head>

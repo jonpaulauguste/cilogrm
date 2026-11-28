@@ -64,3 +64,61 @@ jobs:
         run: |
           pnpm exec supabase gen types typescript --local > /tmp/database.ts
           diff -u src/types/database.ts /tmp/database.ts
+
+  e2e:
+    name: End-to-end + Lighthouse budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Postgres, Auth, REST and Storage: what the app talks to. The rest of
+      # the local stack isn't needed for these tests.
+      - name: Start Supabase
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,edge-runtime,supavisor,mailpit,postgres-meta,realtime
+
+      # Local-only keys printed by the stack; the app and the test setup read them.
+      - name: Export local Supabase settings
+        run: |
+          status=$(pnpm exec supabase status -o json)
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$(jq -r .API_URL <<<"$status")"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(jq -r .PUBLISHABLE_KEY <<<"$status")"
+            echo "SUPABASE_SECRET_KEY=$(jq -r .SECRET_KEY <<<"$status")"
+          } >> "$GITHUB_ENV"
+
+      - run: pnpm build
+
+      - name: Install Playwright's Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm e2e
+
+      # Budgets on the signed-in screens (lighthouserc.cjs), using the session
+      # the E2E setup saved.
+      - name: Lighthouse budgets
+        run: |
+          pnpm start --port 3200 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3200/login && break; sleep 1; done
+          CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm lighthouse
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-and-lighthouse-reports
+          path: |
+            test-results/
+            .lighthouseci/
+          retention-days: 14
+          if-no-files-found: ignore

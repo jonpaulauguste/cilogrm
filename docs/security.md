@@ -45,6 +45,8 @@ The browser is untrusted. Anything it sends is validated on the server, and ever
 | Prompt injection via meal text/photos | The model has no tools and returns numbers only; output is validated, shown for review, and never executed or rendered as markup                         | ✅         |
 | Data kept after someone leaves        | `delete_account()` deletes only its caller; cascades proven by pgTAP; JSON export (ADR 0008)                                                             | ✅         |
 | Service-role key exposure             | Not used by the app at all (ADR 0008)                                                                                                                    | ✅         |
+| Personal data in monitoring           | Sentry collects no user info, cookies, headers, bodies or query strings; browser reports go through a same-origin tunnel without cookies (ADR 0010)      | ✅         |
+| Regressions reaching members          | Playwright end-to-end flows and Lighthouse budgets on signed-in screens in CI                                                                            | ✅         |
 
 ## Known accepted risks
 
@@ -53,3 +55,4 @@ The browser is untrusted. Anything it sends is validated on the server, and ever
 - Gemini's free tier may train on submitted meal descriptions and photos. Disclosed, opt-in, off by default.
 - Invite redemption isn't throttled beyond Supabase's gateway limits; codes have ~59 bits of entropy (ADR 0006).
 - Images are proxied through Vercel rather than a CDN (ADR 0007).
+- `/sentry-tunnel` is a public endpoint: anyone can post envelopes for our DSN, which could spend the Sentry free-tier quota. Sentry's own per-project rate limits cap the damage (ADR 0010).

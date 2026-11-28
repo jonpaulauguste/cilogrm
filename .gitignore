@@ -50,3 +50,6 @@ supabase/.temp
 .impeccable/mocks/
 .impeccable/review/
 .impeccable/*.local.json
+tests/e2e/.auth/
+test-results/
+.lighthouseci/

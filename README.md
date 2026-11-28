@@ -10,7 +10,8 @@ A play on "kilogram": a home-screen web app (PWA) for tracking workouts, trainin
 - **UI:** Tailwind CSS v4, shadcn/ui (Radix), Lucide icons
 - **Backend:** Supabase (Postgres, Auth, Row Level Security, Storage)
 - **Hosting:** Vercel
-- **Quality:** Vitest (unit), pgTAP (database and RLS), ESLint, Prettier, GitHub Actions, Dependabot
+- **Quality:** Vitest (unit and components), pgTAP (database and RLS), Playwright (end to end), Lighthouse CI budgets, ESLint, Prettier, GitHub Actions, Dependabot
+- **Monitoring:** Sentry (errors, no personal data), Vercel Speed Insights (real-user Web Vitals)
 
 ## Getting started
 
@@ -29,7 +30,9 @@ pnpm dev                     # http://localhost:3000
 | --------------------------- | ----------------------------------------------------------- |
 | `pnpm dev`                  | Start the dev server                                        |
 | `pnpm check`                | Lint, typecheck, format check and unit tests (what CI runs) |
-| `pnpm test` / `test:watch`  | Unit tests (Vitest)                                         |
+| `pnpm test` / `test:watch`  | Unit and component tests (Vitest)                           |
+| `pnpm e2e`                  | End-to-end tests (Playwright; local stack and a build)      |
+| `pnpm lighthouse`           | Lighthouse budgets on signed-in screens (after `pnpm e2e`)  |
 | `pnpm db:start` / `db:stop` | Start or stop the local Supabase stack                      |
 | `pnpm db:reset`             | Re-apply migrations and seed data locally                   |
 | `pnpm db:test`              | Run database (RLS) tests with pgTAP                         |
@@ -80,7 +83,7 @@ Each step ships as its own pull request.
 
 - [x] **Quick wins:** streak computed in SQL (one integer instead of 400 days of rows), the feed streams in behind the page, independent reads run in parallel, narrower cache revalidation, error pages, input and limit fixes
 - [x] **Database performance:** PRs and per-exercise summaries precomputed when a workout finishes (feed about 40× faster on two years of data for 50 members, [ADR 0009](docs/adr/0009-precomputed-workout-stats.md)), indexes that match the hot queries, infinite scroll for the feed and paging for Activity, `pnpm bench`
-- [ ] **Testing and monitoring:** Playwright end-to-end tests and Lighthouse budgets in CI, Sentry, Vercel Speed Insights
+- [x] **Testing and monitoring:** Playwright end-to-end flows and Lighthouse budgets on signed-in screens in CI, privacy-preserving Sentry, Vercel Speed Insights ([ADR 0010](docs/adr/0010-observability.md)). The budgets caught a fade that hid LCP and 100 KB of JavaScript on every screen.
 - [ ] **Live workout session:** instant set logging, flexible sessions (add, skip, reorder, swap), notes and RPE, rest settings, next-weight suggestions, workout history
 - [ ] **Offline logging:** service worker plus an IndexedDB outbox that syncs when the signal returns
 - [ ] **Web Push:** follow requests, likes, comments and rest alerts
