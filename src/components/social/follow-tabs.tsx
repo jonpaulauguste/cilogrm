@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "cn";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import type { FollowListKind } from "@/features/social/queries";
+import { cn } from "@/lib/utils";
 
 const KINDS: FollowListKind[] = ["followers", "following"];
 

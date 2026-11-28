@@ -1,8 +1,9 @@
 "use client";
 
-import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+
+import { cn } from "@/lib/utils";
 
 import { Spinner } from "./spinner";
 

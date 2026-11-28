@@ -1,12 +1,12 @@
 "use client";
 
-import { cn } from "cn";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { SlidingSegments } from "@/components/ui/sliding-segments";
 import { Spinner } from "@/components/ui/spinner";
 import { toDisplayWeight, toStoredKg, type WeightUnit } from "@/lib/units";
+import { cn } from "@/lib/utils";
 
 import { saveBodyStats } from "./actions";
 import type { SavedBodyStats } from "./queries";

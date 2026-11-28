@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import type { ActionResult } from "@/lib/actions";
 import { requireMember } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { toStoredKg } from "@/lib/units";
+import { MAX_WEIGHT_KG, toStoredKg } from "@/lib/units";
 
 /*
  * Write-side Server Actions. Each is a public endpoint: validate input with
@@ -30,11 +31,7 @@ const routineSchema = z.object({
     .max(50),
 });
 
-export type SaveRoutineResult = { ok: true } | { ok: false; message: string };
-
-export async function saveRoutine(
-  input: z.input<typeof routineSchema>,
-): Promise<SaveRoutineResult> {
+export async function saveRoutine(input: z.input<typeof routineSchema>): Promise<ActionResult> {
   await requireMember();
   const parsed = routineSchema.safeParse(input);
   if (!parsed.success) {
@@ -56,11 +53,18 @@ export async function saveRoutine(
   redirect("/log/workout");
 }
 
+/*
+ * The next four are form actions that navigate on success. Failures throw:
+ * the route's error boundary (src/app/(app)/error.tsx) shows them with a
+ * retry, and a malformed id can only come from a hand-crafted request.
+ */
+
 export async function deleteRoutine(id: string): Promise<void> {
   await requireMember();
-  const routineId = uuid.parse(id);
+  const routineId = uuid.safeParse(id);
+  if (!routineId.success) throw new Error("Unknown routine");
   const supabase = await createClient();
-  const { error } = await supabase.from("routines").delete().eq("id", routineId);
+  const { error } = await supabase.from("routines").delete().eq("id", routineId.data);
   if (error) throw new Error("Couldn't delete the routine");
   revalidatePath("/log/workout");
   redirect("/log/workout");
@@ -68,7 +72,7 @@ export async function deleteRoutine(id: string): Promise<void> {
 
 export async function createCustomExercise(
   name: string,
-): Promise<{ ok: true; exercise: { id: string; name: string } } | { ok: false; message: string }> {
+): Promise<ActionResult<{ id: string; name: string }>> {
   const profile = await requireMember();
   const parsed = z.string().trim().min(1).max(60).safeParse(name);
   if (!parsed.success) return { ok: false, message: "1–60 characters" };
@@ -83,14 +87,15 @@ export async function createCustomExercise(
     if (error.code === "23505") return { ok: false, message: "You already have that exercise" };
     return { ok: false, message: "Couldn't add the exercise" };
   }
-  return { ok: true, exercise: data };
+  return { ok: true, data };
 }
 
 export async function startWorkout(routineId: string): Promise<void> {
   await requireMember();
-  const id = uuid.parse(routineId);
+  const id = uuid.safeParse(routineId);
+  if (!id.success) throw new Error("Unknown routine");
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("start_workout", { p_routine_id: id });
+  const { data, error } = await supabase.rpc("start_workout", { p_routine_id: id.data });
 
   if (error?.hint === "workout_active") {
     const { data: active } = await supabase
@@ -106,29 +111,35 @@ export async function startWorkout(routineId: string): Promise<void> {
 
 const setSchema = z.object({
   setId: uuid,
-  weight: z.number().min(0).max(2200).nullable(),
+  // In the member's unit; checked against the database limit once in kg.
+  weight: z.number().min(0).nullable(),
   reps: z.number().int().min(0).max(1000).nullable(),
   done: z.boolean(),
   unit: z.enum(["kg", "lb"]),
 });
 
+const tooHeavy = (unit: "kg" | "lb") =>
+  `Weights go up to ${unit === "lb" ? "2,204 lb" : `${MAX_WEIGHT_KG} kg`}.`;
+
 /** Saves one set row. Called when a set is ticked (or unticked). */
-export async function logSet(input: z.input<typeof setSchema>): Promise<{ ok: boolean }> {
+export async function logSet(input: z.input<typeof setSchema>): Promise<ActionResult> {
   await requireMember();
   const parsed = setSchema.safeParse(input);
-  if (!parsed.success) return { ok: false };
+  if (!parsed.success) return { ok: false, message: "Check the weight and reps." };
   const { setId, weight, reps, done, unit } = parsed.data;
+  const weightKg = weight === null ? null : toStoredKg(weight, unit);
+  if (weightKg !== null && weightKg > MAX_WEIGHT_KG) return { ok: false, message: tooHeavy(unit) };
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("workout_sets")
     .update({
-      weight_kg: weight === null ? null : toStoredKg(weight, unit),
+      weight_kg: weightKg,
       reps,
       completed_at: done ? new Date().toISOString() : null,
     })
     .eq("id", setId);
-  return { ok: !error };
+  return error ? { ok: false, message: "Not saved. Tap ✓ to retry." } : { ok: true };
 }
 
 const addSetSchema = z.object({
@@ -136,16 +147,16 @@ const addSetSchema = z.object({
   exerciseId: uuid,
   exercisePosition: z.number().int().min(0).max(49),
   setNumber: z.number().int().min(1).max(20),
-  weightKg: z.number().min(0).max(1000).nullable(),
+  weightKg: z.number().min(0).max(MAX_WEIGHT_KG).nullable(),
   reps: z.number().int().min(0).max(1000).nullable(),
 });
 
 export async function addSet(
   input: z.input<typeof addSetSchema>,
-): Promise<{ ok: true; id: string } | { ok: false }> {
+): Promise<ActionResult<{ id: string }>> {
   const profile = await requireMember();
   const parsed = addSetSchema.safeParse(input);
-  if (!parsed.success) return { ok: false };
+  if (!parsed.success) return { ok: false, message: "Couldn't add a set." };
   const p = parsed.data;
 
   const supabase = await createClient();
@@ -162,14 +173,25 @@ export async function addSet(
     })
     .select("id")
     .single();
-  return error ? { ok: false } : { ok: true, id: data.id };
+  if (error) {
+    return {
+      ok: false,
+      message:
+        error.code === "23514" ? "That's the most sets for one exercise." : "Couldn't add a set.",
+    };
+  }
+  return { ok: true, data: { id: data.id } };
 }
 
 export async function finishWorkout(workoutId: string): Promise<void> {
   await requireMember();
   const supabase = await createClient();
-  const { error } = await supabase.rpc("finish_workout", { p_workout_id: uuid.parse(workoutId) });
+  const id = uuid.safeParse(workoutId);
+  if (!id.success) throw new Error("Unknown workout");
+  const { error } = await supabase.rpc("finish_workout", { p_workout_id: id.data });
   if (error) throw new Error("Couldn't finish the workout");
+  // A finished workout touches nearly every screen (feed, profile, progress,
+  // streak, the resume card), so this one is deliberately app-wide.
   revalidatePath("/", "layout");
   redirect("/profile");
 }
@@ -177,8 +199,11 @@ export async function finishWorkout(workoutId: string): Promise<void> {
 export async function discardWorkout(workoutId: string): Promise<void> {
   await requireMember();
   const supabase = await createClient();
-  const { error } = await supabase.from("workouts").delete().eq("id", uuid.parse(workoutId));
+  const id = uuid.safeParse(workoutId);
+  if (!id.success) throw new Error("Unknown workout");
+  const { error } = await supabase.from("workouts").delete().eq("id", id.data);
   if (error) throw new Error("Couldn't discard the workout");
-  revalidatePath("/", "layout");
+  revalidatePath("/");
+  revalidatePath("/log/workout");
   redirect("/log/workout");
 }

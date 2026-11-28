@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "cn";
 import { useState, useTransition } from "react";
 
 import { follow, unfollow } from "@/features/social/actions";
 import type { FollowStatus } from "@/features/social/queries";
+import { cn } from "@/lib/utils";
 
 const LABEL: Record<Exclude<FollowStatus, "self">, string> = {
   none: "Follow",

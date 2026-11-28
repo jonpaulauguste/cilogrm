@@ -76,7 +76,8 @@ export async function setAiMealsPreference(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_ai_meals", { p_enabled: choice.data === "on" });
   if (error) throw new Error("Couldn't save that setting");
-  revalidatePath("/", "layout");
+  revalidatePath("/settings");
+  revalidatePath("/log/food");
 }
 
 export type DeleteAccountState = { message?: string };

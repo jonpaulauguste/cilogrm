@@ -1,5 +1,6 @@
-import { cn } from "cn";
 import { LoaderCircle } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 /**
  * Indeterminate activity indicator for buttons and refreshes. Kept spinning

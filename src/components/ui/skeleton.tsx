@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * Placeholder block shaped like the content that's loading. Pulses gently;

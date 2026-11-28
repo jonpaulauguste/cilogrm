@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "cn";
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 import { macrosFor } from "./macros";
 import { MEALS, type Food, type Meal, type Serving } from "./types";

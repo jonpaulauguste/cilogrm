@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toDisplayWeight, toStoredKg, weightStep } from "./units";
+import { sanitizeWeightInput, toDisplayWeight, toStoredKg, weightStep } from "./units";
 
 describe("weight units", () => {
   it("shows kg unchanged and lb converted to 1 dp", () => {
@@ -24,5 +24,26 @@ describe("weight units", () => {
   it("steps by a common plate increment", () => {
     expect(weightStep("kg")).toBe(2.5);
     expect(weightStep("lb")).toBe(5);
+  });
+});
+
+describe("sanitizeWeightInput", () => {
+  it("keeps digits and one decimal point", () => {
+    expect(sanitizeWeightInput("82.5")).toBe("82.5");
+    expect(sanitizeWeightInput("1.2.3")).toBe("1.2");
+    expect(sanitizeWeightInput("100")).toBe("100");
+  });
+
+  it("allows a trailing point while typing", () => {
+    expect(sanitizeWeightInput("82.")).toBe("82.");
+  });
+
+  it("limits to one decimal place", () => {
+    expect(sanitizeWeightInput("82.55")).toBe("82.5");
+  });
+
+  it("treats a comma as a decimal point and drops other characters", () => {
+    expect(sanitizeWeightInput("82,5")).toBe("82.5");
+    expect(sanitizeWeightInput("8a2 kg")).toBe("82");
   });
 });

@@ -1,12 +1,18 @@
 "use client";
 
-import { cn } from "cn";
 import { Check, Plus, Timer, X } from "lucide-react";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { toDisplayWeight, toStoredKg, type WeightUnit } from "@/lib/units";
+import {
+  MAX_WEIGHT_KG,
+  sanitizeWeightInput,
+  toDisplayWeight,
+  toStoredKg,
+  type WeightUnit,
+} from "@/lib/units";
+import { cn } from "@/lib/utils";
 
 import { addSet, discardWorkout, finishWorkout, logSet } from "./actions";
 import type { WorkoutDetail } from "./queries";
@@ -20,7 +26,8 @@ interface SetState {
   reps: string;
   done: boolean;
   saving: boolean;
-  failed: boolean;
+  /** Why the last save failed, shown under the row; null when saved. */
+  error: string | null;
 }
 
 interface ExerciseState {
@@ -29,9 +36,15 @@ interface ExerciseState {
   name: string;
   bodyweight: boolean;
   sets: SetState[];
+  /** Why the last "Add set" failed. */
+  addError: string | null;
 }
 
-const toNumber = (value: string) => (value.trim() === "" ? null : Number(value));
+/** What was typed, as a number; empty (or a lone ".") means no value. */
+const toNumber = (value: string) => {
+  const n = value.trim() === "" ? NaN : Number(value);
+  return Number.isFinite(n) ? n : null;
+};
 const formatClock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.max(0, seconds) % 60).padStart(2, "0")}`;
 
@@ -115,10 +128,14 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
         reps: s.reps === null ? "" : String(s.reps),
         done: s.completed,
         saving: false,
-        failed: false,
+        error: null,
       })),
+      addError: null,
     })),
   );
+  // Exercises with an "Add set" in flight. A second tap before the first
+  // returns would compute the same set number and collide in the database.
+  const adding = useRef(new Set<number>());
 
   const elapsed = Math.floor((now - Date.parse(workout.started_at)) / 1000);
   const logged = exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
@@ -133,7 +150,14 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
   /** Persist a set; optimistic, with the row flagged if the save fails. */
   const save = (ei: number, si: number, done: boolean) => {
     const set = exercises[ei].sets[si];
-    patchSet(ei, si, { done, saving: true, failed: false });
+    // Catch the one limit we know locally before anything moves: no tick,
+    // no rest timer, just the message.
+    const weight = toNumber(set.weight);
+    if (done && weight !== null && toStoredKg(weight, unit) > MAX_WEIGHT_KG) {
+      patchSet(ei, si, { error: `Weights go up to ${unit === "lb" ? "2,204 lb" : "1000 kg"}.` });
+      return;
+    }
+    patchSet(ei, si, { done, saving: true, error: null });
     // Straight sets are the norm: carry this weight into later sets of the same
     // exercise that are still empty, so the next set is a single tap.
     if (done && set.weight !== "") {
@@ -159,9 +183,11 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
         done,
         unit,
       });
+      // A tick that didn't save shouldn't leave a rest running.
+      if (!result.ok && done && !set.done) stopRest();
       patchSet(ei, si, {
         saving: false,
-        failed: !result.ok,
+        error: result.ok ? null : result.message,
         ...(result.ok ? {} : { done: set.done }),
       });
     });
@@ -171,7 +197,8 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
     const exercise = exercises[ei];
     const last = exercise.sets.at(-1);
     const nextNumber = (last?.set_number ?? 0) + 1;
-    if (nextNumber > 20) return;
+    if (nextNumber > 20 || adding.current.has(ei)) return;
+    adding.current.add(ei);
     startSaving(async () => {
       const weight = last ? toNumber(last.weight) : null;
       const result = await addSet({
@@ -181,24 +208,30 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
         setNumber: nextNumber,
         weightKg: weight === null ? null : toStoredKg(weight, unit),
         reps: last ? toNumber(last.reps) : null,
-      });
-      if (!result.ok) return;
+      }).finally(() => adding.current.delete(ei));
+      if (!result.ok) {
+        setExercises((prev) =>
+          prev.map((e, i) => (i === ei ? { ...e, addError: result.message } : e)),
+        );
+        return;
+      }
       setExercises((prev) =>
         prev.map((e, i) =>
           i !== ei
             ? e
             : {
                 ...e,
+                addError: null,
                 sets: [
                   ...e.sets,
                   {
-                    id: result.id,
+                    id: result.data.id,
                     set_number: nextNumber,
                     weight: last?.weight ?? "",
                     reps: last?.reps ?? "",
                     done: false,
                     saving: false,
-                    failed: false,
+                    error: null,
                   },
                 ],
               },
@@ -248,7 +281,7 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
                   value={set.weight}
                   placeholder={exercise.bodyweight ? "BW" : "—"}
                   onChange={(e) =>
-                    patchSet(ei, si, { weight: e.target.value.replace(/[^0-9.]/g, "") })
+                    patchSet(ei, si, { weight: sanitizeWeightInput(e.target.value) })
                   }
                   onBlur={() => set.done && save(ei, si, true)}
                   className="h-11 w-full rounded-lg bg-transparent text-center text-lg font-semibold tabular-nums outline-none focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring"
@@ -274,7 +307,7 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
                     set.done
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border",
-                    set.failed && "border-destructive",
+                    set.error && "border-destructive",
                   )}
                 >
                   {set.saving ? (
@@ -287,9 +320,19 @@ export function WorkoutSession({ workout, unit }: { workout: WorkoutDetail; unit
                     />
                   )}
                 </button>
+                {set.error && (
+                  <p role="alert" className="col-span-4 pt-1 text-center text-xs text-destructive">
+                    {set.error}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
+          {exercise.addError && (
+            <p role="alert" className="px-4 pt-1 text-center text-xs text-destructive">
+              {exercise.addError}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => addRow(ei)}

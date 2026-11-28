@@ -1,38 +1,41 @@
-import { ChevronRight, Plus, Users } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { EmptyState } from "@/components/shell/empty-state";
 import { Avatar } from "@/components/social/avatar";
+import { FeedSkeleton } from "@/components/social/feed-skeleton";
 import { ProfileCounts } from "@/components/social/profile-counts";
 import { WorkoutPost } from "@/components/social/workout-post";
 import { TopBar } from "@/components/shell/top-bar";
-import { currentStreak } from "@/features/consistency/streak";
 import { getDayKcal } from "@/features/nutrition/queries";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
-import { getActiveWorkout, getActivity, getWorkoutCount } from "@/features/workouts/queries";
-import { requireMember } from "@/lib/auth/dal";
-import { addDays, todayIn } from "@/lib/dates";
+import { ResumeCard } from "@/features/workouts/resume-card";
+import { getActiveWorkout, getActivity, getCurrentStreak } from "@/features/workouts/queries";
+import { requireMember, type Profile } from "@/lib/auth/dal";
+import { todayIn } from "@/lib/dates";
 import { brand } from "@/lib/brand";
 
 export default async function HomePage() {
   const profile = await requireMember();
   const todayIso = todayIn(profile.timezone);
-  const [activity, workouts, active, posts, me, kcal] = await Promise.all([
-    getActivity(addDays(todayIso, -400), todayIso),
-    getWorkoutCount(),
+  // The feed is the slowest read, so it streams in behind its own Suspense
+  // boundary; everything above it renders as soon as these small reads land.
+  const [streak, todaySets, active, me, kcal] = await Promise.all([
+    getCurrentStreak(),
+    getActivity(todayIso, todayIso),
     getActiveWorkout(),
-    getFeed(),
     getMemberProfile(profile.username),
     getDayKcal(todayIso),
   ]);
 
   const today = [
-    { value: currentStreak(Object.keys(activity), todayIso), label: "streak" },
+    { value: streak, label: "streak" },
     { value: kcal, label: "kcal" },
-    { value: activity[todayIso] ?? 0, label: "sets" },
+    { value: todaySets[todayIso] ?? 0, label: "sets" },
   ];
   const profileCounts = [
-    { value: workouts, label: "workouts" },
+    { value: me?.workouts ?? 0, label: "workouts" },
     { value: me?.followers ?? 0, label: "followers", href: `/u/${profile.username}/followers` },
     { value: me?.following ?? 0, label: "following", href: `/u/${profile.username}/following` },
   ];
@@ -46,20 +49,7 @@ export default async function HomePage() {
         </TopBar>
         <h1 className="hidden px-4 pb-4 text-[22px] font-bold tracking-tight lg:block">Home</h1>
 
-        {active && (
-          <Link
-            href={`/workout/${active.id}`}
-            className="mx-4 mb-4 flex items-center justify-between rounded-2xl bg-primary px-4 py-3.5 text-primary-foreground"
-          >
-            <span>
-              <span className="block text-xs opacity-70">In progress</span>
-              <span className="font-semibold">{active.name}</span>
-            </span>
-            <span className="flex items-center gap-1 text-sm font-semibold">
-              Resume <ChevronRight className="size-4" aria-hidden />
-            </span>
-          </Link>
-        )}
+        {active && <ResumeCard workout={active} />}
 
         {/* Story-style row: you first; friends join here once invited. */}
         <section aria-label="Friends" className="flex gap-4 overflow-x-auto px-4 pt-1 pb-4">
@@ -86,32 +76,9 @@ export default async function HomePage() {
           ))}
         </section>
 
-        {posts.length > 0 ? (
-          <section aria-label="Feed" className="mt-4">
-            {posts.map((post) => (
-              <WorkoutPost
-                key={post.workout_id}
-                post={post}
-                unit={profile.unit_pref}
-                viewerId={profile.id}
-              />
-            ))}
-          </section>
-        ) : (
-          <EmptyState
-            icon={Users}
-            title="Your feed is quiet"
-            hint="Your workouts and your friends' show up here."
-            action={
-              <Link
-                href="/search"
-                className="mt-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
-              >
-                Find friends
-              </Link>
-            }
-          />
-        )}
+        <Suspense fallback={<FeedSkeleton />}>
+          <HomeFeed profile={profile} />
+        </Suspense>
       </div>
 
       {/* Wide screens: your profile at a glance, like Instagram/Hevy's right rail. */}
@@ -138,5 +105,38 @@ export default async function HomePage() {
         </Link>
       </aside>
     </div>
+  );
+}
+
+async function HomeFeed({ profile }: { profile: Profile }) {
+  const posts = await getFeed();
+  if (posts.length === 0) {
+    return (
+      <EmptyState
+        icon={Users}
+        title="Your feed is quiet"
+        hint="Your workouts and your friends' show up here."
+        action={
+          <Link
+            href="/search"
+            className="mt-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-transform active:scale-95"
+          >
+            Find friends
+          </Link>
+        }
+      />
+    );
+  }
+  return (
+    <section aria-label="Feed" className="mt-4">
+      {posts.map((post) => (
+        <WorkoutPost
+          key={post.workout_id}
+          post={post}
+          unit={profile.unit_pref}
+          viewerId={profile.id}
+        />
+      ))}
+    </section>
   );
 }

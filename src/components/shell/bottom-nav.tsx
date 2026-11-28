@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { PlusIcon } from "@/components/icons/nav-icons";
 import { useScrollCompact } from "@/hooks/use-scroll-compact";
+import { cn } from "@/lib/utils";
 
 import { LogDrawer } from "./log-drawer";
 import { NAV, isActive, type NavItem } from "./nav-items";
