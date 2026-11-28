@@ -23,7 +23,9 @@ export default defineConfig({
   fullyParallel: false, // the flows share two members and one database
   workers: 1,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // No retries: the flows share two members and build on each other's data,
+  // so a retry starts from a different state. Tests wait for saved state instead.
+  retries: 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   timeout: 45_000,
   use: {

@@ -13,6 +13,12 @@ test("follow, approve, then like and comment on a friend's workout", async ({ as
     .click();
   await bob.getByRole("button", { name: "Follow" }).click();
   await expect(bob.getByRole("button", { name: "Requested" })).toBeVisible();
+  // The button updates before the server confirms; reload until the saved
+  // state shows, so Alice's check below can't race the request.
+  await expect(async () => {
+    await bob.reload();
+    await expect(bob.getByRole("button", { name: "Requested" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
 
   // Alice approves from Activity.
   await alice.goto("/activity");
