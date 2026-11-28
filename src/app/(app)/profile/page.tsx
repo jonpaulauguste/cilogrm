@@ -6,8 +6,8 @@ import { SettingsIcon } from "@/components/icons/nav-icons";
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
 import { AvatarUploader } from "@/components/social/avatar-uploader";
+import { FeedList } from "@/components/social/feed-list";
 import { ProfileCounts } from "@/components/social/profile-counts";
-import { WorkoutPost } from "@/components/social/workout-post";
 import { Heatmap } from "@/features/consistency/heatmap";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
 import { getActivity, getCurrentStreak } from "@/features/workouts/queries";
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
   // "Today" in the member's own timezone, so late sessions land on the right square.
   const today = todayIn(profile.timezone);
   // 26 weeks for the grid, plus a week of slack so the first column is complete.
-  const [activity, streak, me, posts] = await Promise.all([
+  const [activity, streak, me, page] = await Promise.all([
     getActivity(addDays(today, -26 * 7 - 7), today),
     getCurrentStreak(),
     getMemberProfile(profile.username),
@@ -81,19 +81,16 @@ export default async function ProfilePage() {
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
       </Link>
 
-      {posts.length === 0 ? (
+      {page.posts.length === 0 ? (
         <EmptyState icon={Dumbbell} title="No workouts yet" hint="Tap + to log your first." />
       ) : (
-        <section aria-label="Your workouts" className="pt-4">
-          {posts.map((post) => (
-            <WorkoutPost
-              key={post.workout_id}
-              post={post}
-              unit={profile.unit_pref}
-              viewerId={profile.id}
-            />
-          ))}
-        </section>
+        <FeedList
+          page={page}
+          authorId={profile.id}
+          unit={profile.unit_pref}
+          viewerId={profile.id}
+          label="Your workouts"
+        />
       )}
     </>
   );

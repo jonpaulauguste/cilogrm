@@ -34,6 +34,7 @@ pnpm dev                     # http://localhost:3000
 | `pnpm db:reset`             | Re-apply migrations and seed data locally                   |
 | `pnpm db:test`              | Run database (RLS) tests with pgTAP                         |
 | `pnpm db:types`             | Regenerate TypeScript types from the database schema        |
+| `pnpm bench`                | Seed 50 members × 2 years locally and time the hot queries  |
 
 ## Project layout
 
@@ -78,7 +79,7 @@ The full model is in [docs/security.md](docs/security.md). In short:
 Each step ships as its own pull request.
 
 - [x] **Quick wins:** streak computed in SQL (one integer instead of 400 days of rows), the feed streams in behind the page, independent reads run in parallel, narrower cache revalidation, error pages, input and limit fixes
-- [ ] **Database performance:** indexes that match the hot queries, PRs precomputed when a workout finishes, a paginated feed, and a benchmark recorded in an ADR
+- [x] **Database performance:** PRs and per-exercise summaries precomputed when a workout finishes (feed about 40× faster on two years of data for 50 members, [ADR 0009](docs/adr/0009-precomputed-workout-stats.md)), indexes that match the hot queries, infinite scroll for the feed and paging for Activity, `pnpm bench`
 - [ ] **Testing and monitoring:** Playwright end-to-end tests and Lighthouse budgets in CI, Sentry, Vercel Speed Insights
 - [ ] **Live workout session:** instant set logging, flexible sessions (add, skip, reorder, swap), notes and RPE, rest settings, next-weight suggestions, workout history
 - [ ] **Offline logging:** service worker plus an IndexedDB outbox that syncs when the signal returns

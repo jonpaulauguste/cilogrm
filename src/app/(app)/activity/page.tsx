@@ -1,70 +1,23 @@
 import { Heart } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { EmptyState } from "@/components/shell/empty-state";
 import { PageTitle, TopBar } from "@/components/shell/top-bar";
-import { Avatar } from "@/components/social/avatar";
-import {
-  getActivityEvents,
-  getUnseenActivityCount,
-  type ActivityEvent,
-} from "@/features/social/queries";
+import { ACTIVITY_PAGE_SIZE, activityCursor } from "@/features/social/paging";
+import { getActivityEvents, getUnseenActivityCount } from "@/features/social/queries";
 import { requireMember } from "@/lib/auth/dal";
-import { relativeTime } from "@/lib/relative-time";
 
+import { ActivityRow, activityKey } from "./activity-row";
 import { MarkSeen } from "./mark-seen";
-import { RequestActions } from "./request-actions";
+import { OlderActivity } from "./older-activity";
 
 export const metadata: Metadata = { title: "Activity" };
-
-function describe(event: ActivityEvent) {
-  switch (event.kind) {
-    case "follow_request":
-      return "requested to follow you.";
-    case "follow":
-      return "started following you.";
-    case "like":
-      return (
-        <>
-          liked your <span className="font-semibold">{event.workout_name}</span> workout.
-        </>
-      );
-    case "comment":
-      return (
-        <>
-          commented on <span className="font-semibold">{event.workout_name}</span>: {event.detail}
-        </>
-      );
-  }
-}
 
 export default async function ActivityPage() {
   await requireMember();
   const [events, unseen] = await Promise.all([getActivityEvents(), getUnseenActivityCount()]);
   const requests = events.filter((e) => e.kind === "follow_request");
   const rest = events.filter((e) => e.kind !== "follow_request");
-
-  const row = (event: ActivityEvent) => (
-    <li
-      key={`${event.kind}-${event.actor_id}-${event.workout_id ?? ""}-${event.at}`}
-      className="flex items-center gap-3 py-2.5"
-    >
-      <Link href={`/u/${event.username}`} className="shrink-0">
-        <Avatar name={event.username} path={event.avatar_path} className="size-11" />
-      </Link>
-      <p className="min-w-0 flex-1 text-sm break-words">
-        <Link href={`/u/${event.username}`} className="font-semibold">
-          {event.username}
-        </Link>{" "}
-        {describe(event)}{" "}
-        <time dateTime={event.at} className="text-muted-foreground">
-          {relativeTime(event.at)}
-        </time>
-      </p>
-      {event.kind === "follow_request" && <RequestActions followerId={event.actor_id} />}
-    </li>
-  );
 
   return (
     <>
@@ -90,7 +43,11 @@ export default async function ActivityPage() {
                   {requests.length}
                 </span>
               </h2>
-              <ul className="divide-y">{requests.map(row)}</ul>
+              <ul className="divide-y">
+                {requests.map((event) => (
+                  <ActivityRow key={activityKey(event)} event={event} />
+                ))}
+              </ul>
             </section>
           )}
           {rest.length > 0 && (
@@ -98,7 +55,14 @@ export default async function ActivityPage() {
               <h2 id="recent" className="mb-1 text-sm font-semibold text-muted-foreground">
                 Recent
               </h2>
-              <ul>{rest.map(row)}</ul>
+              <ul>
+                {rest.map((event) => (
+                  <ActivityRow key={activityKey(event)} event={event} />
+                ))}
+              </ul>
+              {rest.length === ACTIVITY_PAGE_SIZE && (
+                <OlderActivity oldest={activityCursor(rest[rest.length - 1])} />
+              )}
             </section>
           )}
         </div>

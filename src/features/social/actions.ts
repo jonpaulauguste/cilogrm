@@ -8,7 +8,14 @@ import type { ActionResult } from "@/lib/actions";
 import { requireMember } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
-import { getCommentsFor, type Comment } from "./queries";
+import {
+  getActivityEvents,
+  getCommentsFor,
+  getFeed,
+  type ActivityEvent,
+  type Comment,
+  type FeedPage,
+} from "./queries";
 
 /*
  * Follow and like actions. RLS does the real enforcement (pending-only
@@ -125,6 +132,48 @@ export async function markActivitySeen(): Promise<void> {
   // Only the shell's badge changes, and only on the screen being viewed:
   // refresh it rather than invalidating every route.
   if (!error) refresh();
+}
+
+// ---------------------------------------------------------------------------
+// Paging (read-only; actions so a client list can ask for the next page)
+// ---------------------------------------------------------------------------
+
+const feedCursor = z.object({ before: z.iso.datetime({ offset: true }), beforeId: uuid });
+
+/** The next page of a feed: Home (no author) or one member's posts. */
+export async function loadMorePosts(
+  authorId: string | null,
+  cursor: z.input<typeof feedCursor>,
+): Promise<ActionResult<FeedPage>> {
+  await requireMember();
+  const author = authorId === null ? null : uuid.safeParse(authorId);
+  const next = feedCursor.safeParse(cursor);
+  if ((author && !author.success) || !next.success)
+    return { ok: false, message: "Couldn't load more." };
+  try {
+    return { ok: true, data: await getFeed(author?.data, next.data) };
+  } catch {
+    return { ok: false, message: "Couldn't load more." };
+  }
+}
+
+const activityCursor = z.object({
+  at: z.iso.datetime({ offset: true }),
+  key: z.string().max(200),
+});
+
+/** Activity older than `before` (follow requests are always on the first page). */
+export async function loadOlderActivity(
+  before: z.input<typeof activityCursor>,
+): Promise<ActionResult<ActivityEvent[]>> {
+  await requireMember();
+  const cursor = activityCursor.safeParse(before);
+  if (!cursor.success) return { ok: false, message: "Couldn't load more." };
+  try {
+    return { ok: true, data: await getActivityEvents(cursor.data) };
+  } catch {
+    return { ok: false, message: "Couldn't load more." };
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/shell/empty-state";
+import { TopBar } from "@/components/shell/top-bar";
 import { Avatar } from "@/components/social/avatar";
+import { FeedList } from "@/components/social/feed-list";
 import { FeedSkeleton } from "@/components/social/feed-skeleton";
 import { ProfileCounts } from "@/components/social/profile-counts";
-import { WorkoutPost } from "@/components/social/workout-post";
-import { TopBar } from "@/components/shell/top-bar";
 import { getDayKcal } from "@/features/nutrition/queries";
 import { getFeed, getMemberProfile } from "@/features/social/queries";
 import { ResumeCard } from "@/features/workouts/resume-card";
@@ -109,8 +109,8 @@ export default async function HomePage() {
 }
 
 async function HomeFeed({ profile }: { profile: Profile }) {
-  const posts = await getFeed();
-  if (posts.length === 0) {
+  const page = await getFeed();
+  if (page.posts.length === 0) {
     return (
       <EmptyState
         icon={Users}
@@ -128,15 +128,12 @@ async function HomeFeed({ profile }: { profile: Profile }) {
     );
   }
   return (
-    <section aria-label="Feed" className="mt-4">
-      {posts.map((post) => (
-        <WorkoutPost
-          key={post.workout_id}
-          post={post}
-          unit={profile.unit_pref}
-          viewerId={profile.id}
-        />
-      ))}
-    </section>
+    <FeedList
+      page={page}
+      authorId={null}
+      unit={profile.unit_pref}
+      viewerId={profile.id}
+      label="Feed"
+    />
   );
 }

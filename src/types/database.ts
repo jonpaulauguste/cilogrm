@@ -267,6 +267,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"workout_exercise_stats": {
+                  Row: {
+                    "best_reps": number | null,"best_weight_kg": number | null,"ended_at": string,"est_1rm_kg": number | null,"exercise_id": string,"exercise_position": number,"is_pr": boolean,"max_reps": number | null,"sets": number,"user_id": string,"volume_kg": number,"workout_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "best_reps"?: number | null,"best_weight_kg"?: number | null,"ended_at": string,"est_1rm_kg"?: number | null,"exercise_id": string,"exercise_position": number,"is_pr"?: boolean,"max_reps"?: number | null,"sets": number,"user_id": string,"volume_kg": number,"workout_id": string
+                  }
+                  Update: {
+                    "best_reps"?: number | null,"best_weight_kg"?: number | null,"ended_at"?: string,"est_1rm_kg"?: number | null,"exercise_id"?: string,"exercise_position"?: number,"is_pr"?: boolean,"max_reps"?: number | null,"sets"?: number,"user_id"?: string,"volume_kg"?: number,"workout_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_exercise_stats_exercise_id_fkey"
+      columns: ["exercise_id"]
+isOneToOne: false
+      referencedRelation: "exercises"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_exercise_stats_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_exercise_stats_workout_id_fkey"
+      columns: ["workout_id"]
+isOneToOne: false
+      referencedRelation: "workouts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"workout_likes": {
                   Row: {
                     "created_at": string,"user_id": string,"workout_id": string
@@ -352,7 +384,7 @@ isOneToOne: false
           }
           Functions: {
             "activity":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "p_before"?: string,"p_before_key"?: string }; Returns: {
               "actor_id": string,"at": string,"avatar_path": string,"detail": string,"display_name": string,"kind": string,"username": string,"workout_id": string,"workout_name": string
             }[]
                            },
@@ -387,7 +419,7 @@ isOneToOne: false
             }[]
                            },
 "feed":
-{ Args: { "p_author"?: string,"p_before"?: string,"p_limit"?: number }; Returns: {
+{ Args: { "p_author"?: string,"p_before"?: string,"p_before_id"?: string,"p_limit"?: number }; Returns: {
               "author_id": string,"avatar_path": string,"comment_count": number,"display_name": string,"ended_at": string,"exercises": Json,"like_count": number,"liked_by_me": boolean,"name": string,"photo_path": string,"set_count": number,"started_at": string,"username": string,"volume_kg": number,"workout_id": string
             }[]
                            },
